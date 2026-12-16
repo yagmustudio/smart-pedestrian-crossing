@@ -1,26 +1,307 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ---------------------------------------------------------------------------
+   Design tokens (docs/DESIGN.md). Defaults are cleared so only these exist.
+   --------------------------------------------------------------------------- */
+@theme {
+  --color-*: initial;
+  --color-asphalt: #202326;
+  --color-asphalt-deep: #16181a;
+  --color-paint: #edece6;
+  --color-paint-worn: #a3a6a8;
+  --color-curb: #cfcdc6;
+  --color-curb-ink-soft: #4a4e52;
+  --color-lens-off: #2b2f33;
+  /* Emissive only: lit lamps, LED dots, VMS dots, signal-state diagram bars. */
+  --color-light-stop: #ff4b3e;
+  --color-light-amber: #ffb020;
+  --color-light-walk: #3fe0a5;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-*: initial;
+  --font-display: var(--font-overpass), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-atkinson-mono), ui-monospace, "SFMono-Regular", monospace;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --text-*: initial;
+  --text-display-1: clamp(2.5rem, 1rem + 7.2vw, 9.5rem);
+  --text-display-1--line-height: 0.95;
+  --text-display-1--letter-spacing: -0.02em;
+  --text-display-1--font-weight: 900;
+  --text-display-2: clamp(2.25rem, 1rem + 4.2vw, 5.5rem);
+  --text-display-2--line-height: 0.95;
+  --text-display-2--letter-spacing: -0.02em;
+  --text-display-2--font-weight: 800;
+  --text-h2: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h2--font-weight: 800;
+  --text-h3: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  --text-h3--line-height: 1.15;
+  --text-h3--font-weight: 800;
+  --text-body-lg: 1.1875rem;
+  --text-body-lg--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  --radius-*: initial;
+  --radius-control: 2px;
+  --radius-box: 6px;
+  --radius-housing: 12px;
+
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-switch: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-hero-line: hero-line 560ms var(--ease-arrive) both;
+  --animate-page-enter: page-enter 320ms var(--ease-arrive) both;
+  --animate-menu-link: menu-link 500ms var(--ease-arrive) both;
+
+  @keyframes hero-line {
+    from {
+      transform: translateY(110%);
+    }
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes menu-link {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:root {
+  --page-margin: clamp(20px, 5vw, 88px);
+  --header-h: 56px;
+  --lane-color: color-mix(in srgb, var(--color-paint) 15%, transparent);
+  --rule-color: color-mix(in srgb, var(--color-paint) 12%, transparent);
+  color-scheme: dark;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --header-h: 64px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background-color: var(--color-asphalt);
+    color: var(--color-paint);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100svh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    background-image: url("/textures/asphalt-noise.png");
+    background-repeat: repeat;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [id] {
+    scroll-margin-top: var(--header-h);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-paint);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-paint);
+    color: var(--color-asphalt);
+  }
+
+  dialog {
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog::backdrop {
+    background-color: color-mix(
+      in srgb,
+      var(--color-asphalt-deep) 92%,
+      transparent
+    );
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilities
+   --------------------------------------------------------------------------- */
+
+/* Page wrapper guard: `clip` does not create a scroll container, so sticky
+   positioning, GSAP pins and Lenis keep working (unlike `hidden`). */
+@utility overflow-x-guard {
+  overflow-x: clip;
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: calc(1440px + 2 * var(--page-margin));
+  margin-inline: auto;
+  padding-inline: max(var(--page-margin), env(safe-area-inset-left))
+    max(var(--page-margin), env(safe-area-inset-right));
+}
+
+@utility grid-page {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 16px;
+  @media (width >= 40rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+@utility section-pad {
+  padding-block: clamp(72px, 12vw, 200px);
+}
+
+@utility measure {
+  max-width: 68ch;
+}
+
+/* Far curb: light concrete. Text, lines and focus switch to asphalt. */
+@utility surface-curb {
+  background-color: var(--color-curb);
+  background-image: none;
+  color: var(--color-asphalt);
+  --lane-color: color-mix(in srgb, var(--color-asphalt) 22%, transparent);
+  --rule-color: color-mix(in srgb, var(--color-asphalt) 18%, transparent);
+  & :focus-visible {
+    outline-color: var(--color-asphalt);
+  }
+}
+
+@utility surface-deep {
+  background-color: var(--color-asphalt-deep);
+}
+
+/* Lane markings: dashed paint, 16 px dash, 12 px gap. Only where content is in lanes. */
+@utility lane-b {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--lane-color) 0 16px,
+    transparent 16px 28px
+  );
+  background-size: 100% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+@utility lane-t {
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--lane-color) 0 16px,
+    transparent 16px 28px
+  );
+  background-size: 100% 1px;
+  background-position: left top;
+  background-repeat: no-repeat;
+}
+
+@utility lane-l {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--lane-color) 0 16px,
+    transparent 16px 28px
+  );
+  background-size: 1px 100%;
+  background-position: left top;
+  background-repeat: no-repeat;
+}
+
+/* Solid table-style rule. */
+@utility rule-t {
+  border-top: 1px solid var(--rule-color);
+}
+
+@utility rule-b {
+  border-bottom: 1px solid var(--rule-color);
+}
+
+/* Text link: underline offset and thickness change on hover/focus. */
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  transition:
+    text-underline-offset 200ms var(--ease-arrive),
+    text-decoration-color 200ms var(--ease-arrive),
+    text-decoration-thickness 200ms var(--ease-arrive);
+  @media (hover: hover) {
+    &:hover {
+      text-underline-offset: 0.35em;
+      text-decoration-thickness: 2px;
+      text-decoration-color: currentColor;
+    }
+  }
+  &:focus-visible {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* LED-dot texture for lit and unlit lamp faces. */
+@utility led-dots {
+  mask-image: radial-gradient(
+    circle at center,
+    #000 46%,
+    rgb(0 0 0 / 0.55) 56%,
+    transparent 70%
+  );
+  mask-size: 5px 5px;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion guards
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

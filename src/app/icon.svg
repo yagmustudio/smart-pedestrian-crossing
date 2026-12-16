@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#16181A"/>
+  <!-- Walking figure from src/components/ui/Pictogram.tsx (viewBox 24×32), scaled to 20 px tall and centred. -->
+  <g transform="translate(8.5 6) scale(0.625)" fill="none" stroke="#3FE0A5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="13.6" cy="4.6" r="3.1" fill="#3FE0A5" stroke="none"/>
+    <path d="M13 10.6l-1.6 8.2" stroke-width="4.8"/>
+    <path d="M13.2 11.4l3.6 3.8 2.6 2.4M12.4 11.6l-3.4 3.4-2.6 2.8" stroke-width="2.5"/>
+    <path d="M11.6 19.2l3.6 4.8 1.8 5.6M11.2 19.4l-2.4 5-4 4.2" stroke-width="3"/>
+  </g>
+</svg>
