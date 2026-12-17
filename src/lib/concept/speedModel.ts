@@ -18,8 +18,17 @@ export const CONCEPT = {
   allRedS: 1,
 } as const;
 
-/** Demo choice, not a design-study value: the pace counts as measured after this much walking. */
-export const MEASURE_AFTER_S = 1;
+/**
+ * Demo choices, not design-study values. The walker starts on the sidewalk this far
+ * before the curb and passes two sensor markers on the way; the pace is known at the
+ * second marker. The slowest reference pace reaches the curb in 1.5 s, well within the
+ * 3 s vehicle yellow, so the walk always starts with its final time already set.
+ */
+export const MEASURING = {
+  approachM: 0.9,
+  /** Sensor markers, in metres before the curb, in the order the walker passes them. */
+  markersBeforeCurbM: [0.65, 0.25],
+} as const;
 
 /** Walk time = crossing length ÷ walking speed + safety margin, limited to 7–20 s. */
 export function conceptWalkSeconds(speedMps: number): number {
@@ -38,13 +47,14 @@ export type ConceptRunState = {
   phase: ConceptPhase;
   /** Seconds since the walk started; 0 before it. */
   walkElapsedS: number;
-  /** Walk length as currently known: the 7 s minimum until the pace is measured. */
+  /** The walk time, set from the measured pace before the walk starts. */
   walkS: number;
-  /** Whole seconds left on the LED during the walk (rounded up), else null. */
+  /** Whole seconds left on the LED during the walk (rounded up), else null (dark). */
   ledSeconds: number | null;
   remainingS: number | null;
+  /** True once the walker has passed the second sensor marker. */
   measured: boolean;
-  /** Distance walked, 0–6 m. */
+  /** Metres from the curb: negative on the sidewalk while measuring, 0–6 m on the crossing. */
   positionM: number;
   crossed: boolean;
   /** Seconds of walk left when the walker reached the far curb, once crossed. */
@@ -54,20 +64,27 @@ export type ConceptRunState = {
 };
 
 /**
- * Where a demo run at `speedMps` is after `tS` seconds: yellow for vehicles,
- * then a walk that starts at the 7 s minimum and is recalculated once the pace
- * is measured, then all red, then done.
+ * Where a demo run at `speedMps` is after `tS` seconds. During the 3 s vehicle
+ * yellow the walker approaches the curb through both sensor markers, so the pace
+ * is measured before the walk. The walk then starts with its final time, the
+ * walker crosses at the same pace, and all red follows before the run is done.
  */
 export function conceptRunAt(speedMps: number, tS: number): ConceptRunState {
   const walkStartS = CONCEPT.vehicleYellowS;
-  const fullWalkS = conceptWalkSeconds(speedMps);
+  const walkS = conceptWalkSeconds(speedMps);
   const crossTimeS = CONCEPT.crossingM / speedMps;
-  const walkEndS = walkStartS + fullWalkS;
+  const walkEndS = walkStartS + walkS;
+  const secondMarkerM =
+    MEASURING.markersBeforeCurbM[MEASURING.markersBeforeCurbM.length - 1] ?? 0;
+  const measuredAtS = (MEASURING.approachM - secondMarkerM) / speedMps;
 
   const walkElapsedS = Math.max(0, Math.min(tS, walkEndS) - walkStartS);
-  const measured = walkElapsedS >= MEASURE_AFTER_S;
-  const walkS = measured ? fullWalkS : CONCEPT.walkMinS;
-  const positionM = Math.min(CONCEPT.crossingM, speedMps * walkElapsedS);
+  const atCurbS = MEASURING.approachM / speedMps;
+  const approachM = tS >= atCurbS ? 0 : speedMps * tS - MEASURING.approachM;
+  const positionM =
+    tS < walkStartS
+      ? approachM
+      : Math.min(CONCEPT.crossingM, speedMps * walkElapsedS);
   const crossed = walkElapsedS >= crossTimeS;
 
   let phase: ConceptPhase = "yellow";
@@ -82,19 +99,12 @@ export function conceptRunAt(speedMps: number, tS: number): ConceptRunState {
     walkS,
     ledSeconds: remainingS === null ? null : Math.ceil(remainingS),
     remainingS,
-    measured,
+    measured: tS >= measuredAtS,
     positionM,
     crossed,
-    spareS: crossed ? fullWalkS - crossTimeS : null,
+    spareS: crossed ? walkS - crossTimeS : null,
     fixedWalkOver: walkElapsedS >= CONCEPT.walkMinS,
   };
-}
-
-/** Length of a whole demo run in seconds. */
-export function conceptRunSeconds(speedMps: number): number {
-  return (
-    CONCEPT.vehicleYellowS + conceptWalkSeconds(speedMps) + CONCEPT.allRedS
-  );
 }
 
 /**

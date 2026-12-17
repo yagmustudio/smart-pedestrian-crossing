@@ -60,7 +60,10 @@ export function HeroStage({
       </div>
 
       <div className="container-page flex flex-1 flex-col pt-[calc(var(--header-h)+clamp(40px,8vw,120px))] pb-[clamp(40px,12svh,160px)]">
-        <div className="grid-page flex-1 gap-y-10 lg:grid-rows-[auto_1fr] lg:gap-y-12">
+        {/* Rows: title, details, then a flexible filler. The demo spans all three, so when it is
+            taller than the left column its extra height goes to the filler, not between lead
+            and details. */}
+        <div className="grid-page flex-1 gap-y-10 lg:grid-rows-[auto_auto_1fr] lg:gap-y-12">
           <m.div
             className="col-span-full lg:col-span-7 lg:row-start-1"
             style={enabled ? { y: titleY, opacity: titleOpacity } : undefined}
@@ -68,12 +71,12 @@ export function HeroStage({
             {title}
           </m.div>
           <m.div
-            className="col-span-full origin-top sm:col-span-6 sm:col-start-2 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center"
+            className="col-span-full origin-top sm:col-span-6 sm:col-start-2 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1 lg:self-center"
             style={enabled ? { scale: signalScale } : undefined}
           >
             {signal}
           </m.div>
-          <div className="col-span-full lg:col-span-6 lg:row-start-2 lg:self-end">
+          <div className="col-span-full lg:col-span-6 lg:row-start-2 lg:self-start">
             {details}
           </div>
         </div>

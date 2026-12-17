@@ -16,12 +16,13 @@ Put the mouse away. Start on the Overview page, scrolled to the top.
 2. Reload. Tab through the header. **See:** a visible 2 px outline on the wordmark, Overview,
    System, Prototype, Team, then "Signal Lab". The header stays visible while it holds focus.
 3. Tab to the hero's "0.6 m/s, very slow pace" button and press **Space**. **See:** the vehicle
-   lamp turns yellow for 3 s, then pedestrians get the green walking figure, the LED shows 07 and
-   the walker starts across the strip. About a second later the LED jumps up (to 11) and the status
-   reads "Measured 0.6 m/s. Walk extended to 12 seconds." Later a faint ghost appears short of the
-   far curb with "With a fixed 7-second walk, they'd still be 1.8 m from the curb.", the walker
-   arrives with "Crossed with 2 seconds to spare.", and after 1 s of all red the status returns to
-   "Choose a walking pace to see how the signal responds."
+   lamp turns yellow for 3 s while the walker steps through the two sensor markers to the curb;
+   the status reads "Pedestrian detected. Measuring walking speed…", then "Measured 0.6 m/s. Walk
+   time set to 12 seconds." The LED stays dark until the walk starts, then counts 12, 11, … 1,
+   never going up or repeating a number. Later a faint ghost appears short of the far curb with
+   "With a fixed 7-second walk, they'd still be 1.8 m from the curb.", the walker arrives with
+   "Crossed with 2 seconds to spare.", and after 1 s of all red the status returns to "Choose a
+   walking pace to see how the signal responds."
 4. Press **Space** again during the run. **See:** nothing changes; focus stays on the button and
    the note "A crossing is running. Choose another pace when it ends." is visible.
 5. Tab to the road sign's pause button (right end of the amber sign) and press **Enter**.
@@ -51,9 +52,9 @@ Turn on with **Cmd+F5**. "VO" means **Control+Option**.
 3. Navigate to the hero demo (**VO+→**). **Hear:** "Concept demo: walk time from walking speed,
    group", then "Vehicles: green." and "Pedestrians: don't walk."
 4. Activate "Cross at 0.6 metres per second, very slow pace" (**VO+Space**). **Hear,** without
-   moving the cursor: "Pedestrian detected. Vehicles: yellow.", "Walk. 7 seconds.", "Measured 0.6
-   m/s. Walk extended to 12 seconds.", the ghost sentence, then "Crossed with 2 seconds to
-   spare." It should not read the countdown every second.
+   moving the cursor: "Pedestrian detected. Measuring walking speed…", "Measured 0.6 m/s. Walk
+   time set to 12 seconds.", "Walk. 12 seconds.", the ghost sentence, then "Crossed with 2 seconds
+   to spare." It should not read the countdown every second.
 5. Go to the Team page, open the rotor on **Headings**, and land on any lane. **Hear:** Turkish
    names pronounced as Turkish (for example "Yağmur Gökaydınoğlu", "İsmail Sekman"), and in the
    Course block "Supervisor, Prof. Dr. Cihan Kıvanç".
@@ -69,7 +70,7 @@ Settings → Accessibility → VoiceOver on (or triple-click the side button if 
    "Menu, button". Double-tap Menu. **Hear:** the menu links; swipe to "Close" and double-tap.
    **Hear:** focus returns to "Menu".
 2. Swipe to "Cross at 0.9 metres per second, slower pace" and double-tap. **Hear:** the status
-   announcements as in B4, with "Walk extended to 8.7 seconds" and "they'd have only 0.3 s to spare".
+   announcements as in B4, with "Walk time set to 8.7 seconds" and "they'd have only 0.3 s to spare".
 3. Scroll to "Project images" (three-finger swipe up). Swipe to the photos. **Hear:** each
    caption, then "1 of 5". Three-finger swipe left inside the photo row to move to the next photo.
 4. On the Prototype page, double-tap a photo. **Hear:** its caption and "Close, button".

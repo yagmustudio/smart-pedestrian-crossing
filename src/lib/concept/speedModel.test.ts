@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CONCEPT,
+  MEASURING,
   conceptRunAt,
   conceptWalkSeconds,
   fixedWalkOutcome,
@@ -42,21 +43,58 @@ describe("formatTenths", () => {
 });
 
 describe("conceptRunAt", () => {
-  it("starts the walk at 7 s and extends it once the pace is measured", () => {
-    const yellowEnd = CONCEPT.vehicleYellowS;
-    expect(conceptRunAt(0.6, 0).phase).toBe("yellow");
-    expect(conceptRunAt(0.6, yellowEnd)).toMatchObject({
-      phase: "walk",
-      walkS: 7,
-      ledSeconds: 7,
-    });
-    expect(conceptRunAt(0.6, yellowEnd + 0.99).walkS).toBe(7);
-    expect(conceptRunAt(0.6, yellowEnd + 1)).toMatchObject({
-      measured: true,
-      walkS: 12,
-      ledSeconds: 11,
-    });
-  });
+  it.each(CONCEPT.referenceSpeedsMps)(
+    "measures %f m/s during the yellow and starts the walk with its final time",
+    (speed) => {
+      const yellowEnd = CONCEPT.vehicleYellowS;
+      expect(conceptRunAt(speed, 0)).toMatchObject({
+        phase: "yellow",
+        measured: false,
+        ledSeconds: null,
+        positionM: -MEASURING.approachM,
+      });
+      // Through both markers to the curb well within the 3 s yellow, then standing still.
+      const atCurbS = MEASURING.approachM / speed;
+      expect(atCurbS).toBeLessThan(yellowEnd - 1);
+      expect(conceptRunAt(speed, atCurbS)).toMatchObject({
+        phase: "yellow",
+        measured: true,
+        positionM: 0,
+      });
+      expect(conceptRunAt(speed, yellowEnd - 0.01)).toMatchObject({
+        positionM: 0,
+        ledSeconds: null,
+      });
+      expect(conceptRunAt(speed, yellowEnd)).toMatchObject({
+        phase: "walk",
+        walkS: conceptWalkSeconds(speed),
+        ledSeconds: Math.ceil(conceptWalkSeconds(speed)),
+      });
+    },
+  );
+
+  it.each([
+    [1.2, [7, 6, 5, 4, 3, 2, 1]],
+    [0.9, [9, 8, 7, 6, 5, 4, 3, 2, 1]],
+    [0.6, [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]],
+  ])(
+    "counts the LED down from the rounded-up walk time at %f m/s, each value once",
+    (speed, expected) => {
+      const runEndS =
+        CONCEPT.vehicleYellowS + conceptWalkSeconds(speed) + CONCEPT.allRedS;
+      const shown: number[] = [];
+      let previous: number | null = null;
+      for (let ms = 0; ms <= runEndS * 1000; ms += 1) {
+        const { ledSeconds, phase } = conceptRunAt(speed, ms / 1000);
+        if (phase !== "walk") expect(ledSeconds).toBeNull();
+        if (ledSeconds !== null && ledSeconds !== previous)
+          shown.push(ledSeconds);
+        previous = ledSeconds;
+      }
+      expect(shown).toEqual(expected);
+      expect(shown[0]).toBe(Math.ceil(conceptWalkSeconds(speed)));
+    },
+  );
 
   it("reaches the far curb 2 s before the walk ends, then shows all red", () => {
     const crossAt = CONCEPT.vehicleYellowS + 6 / 0.9;

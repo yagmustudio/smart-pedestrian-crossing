@@ -28,12 +28,12 @@ export const conceptDemo = {
   runningNote: "A crossing is running. Choose another pace when it ends.",
   status: {
     idle: "Choose a walking pace to see how the signal responds.",
-    detected: "Pedestrian detected. Vehicles: yellow.",
+    measuring: "Pedestrian detected. Measuring walking speed…",
+    measured: (speed: number, walkS: number) =>
+      `Measured ${mps(speed)}. Walk time set to ${seconds(walkS)}.`,
+    measuredMinimum: (speed: number, walkS: number) =>
+      `Measured ${mps(speed)}. Walk time set to ${seconds(walkS)}, the minimum.`,
     walk: (walkS: number) => `Walk. ${seconds(walkS)}.`,
-    extended: (speed: number, walkS: number) =>
-      `Measured ${mps(speed)}. Walk extended to ${seconds(walkS)}.`,
-    enough: (speed: number, walkS: number) =>
-      `Measured ${mps(speed)}. ${seconds(walkS)} is enough.`,
     crossed: (spareS: number) => `Crossed with ${seconds(spareS)} to spare.`,
   },
   ghost: {

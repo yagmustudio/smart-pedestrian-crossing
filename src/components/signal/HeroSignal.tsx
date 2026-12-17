@@ -7,6 +7,7 @@ import { conceptDemo, paces, type Pace } from "@/content/concept";
 import { hero } from "@/content/home";
 import {
   CONCEPT,
+  MEASURING,
   conceptRunAt,
   conceptWalkSeconds,
   fixedWalkOutcome,
@@ -30,10 +31,6 @@ import { SoundToggle, useBuzzer, useSoundToggle } from "./SoundToggle";
 
 type Run = { pace: Pace; startedAt: number };
 
-/** Both sensor markers lie inside the first metre the slowest pace covers in its first second. */
-const SLOWEST_FIRST_SECOND_M = Math.min(...CONCEPT.referenceSpeedsMps);
-const SENSOR_MARKERS_M = [0.15, 0.85].map((f) => f * SLOWEST_FIRST_SECOND_M);
-
 function lights(state: ConceptRunState | null): {
   vehicle: VehicleLight;
   pedestrian: PedestrianLight;
@@ -47,13 +44,15 @@ function lights(state: ConceptRunState | null): {
 /** The status sentence: it changes only when the run reaches a new step. */
 function statusFor(pace: Pace, state: ConceptRunState): string {
   const { status } = conceptDemo;
-  if (state.phase === "yellow") return status.detected;
+  if (state.phase === "yellow") {
+    if (!state.measured) return status.measuring;
+    return state.walkS > CONCEPT.walkMinS
+      ? status.measured(pace.speedMps, state.walkS)
+      : status.measuredMinimum(pace.speedMps, state.walkS);
+  }
   if (state.crossed && state.spareS !== null)
     return status.crossed(state.spareS);
-  if (!state.measured) return status.walk(CONCEPT.walkMinS);
-  return state.walkS > CONCEPT.walkMinS
-    ? status.extended(pace.speedMps, state.walkS)
-    : status.enough(pace.speedMps, state.walkS);
+  return status.walk(state.walkS);
 }
 
 /** The ghost note, once a fixed 7 s walk would have ended. Hidden when 7 s is enough. */
@@ -124,21 +123,18 @@ export function HeroSignal() {
     current && run ? statusFor(run.pace, current) : conceptDemo.status.idle;
   const ghost = current && run ? ghostFor(run.pace, current) : null;
 
-  // Position along the crossing, 0–1. Reduced motion: whole-second steps, no animation.
-  const walkedS = current
-    ? reducedMotion
-      ? Math.floor(current.walkElapsedS)
-      : current.walkElapsedS
-    : 0;
-  const progress =
+  // Where the walker is, in metres from the curb. Reduced motion: whole-second steps.
+  const elapsedS = run ? Math.max(0, (now - run.startedAt) / 1000) : 0;
+  const shown =
     current && run
-      ? Math.min(CONCEPT.crossingM, run.pace.speedMps * walkedS) /
-        CONCEPT.crossingM
-      : 0;
-  const ghostProgress =
+      ? reducedMotion
+        ? conceptRunAt(run.pace.speedMps, Math.floor(elapsedS))
+        : current
+      : null;
+  const walkerM = shown ? shown.positionM : -MEASURING.approachM;
+  const ghostM =
     ghost && run
-      ? Math.min(CONCEPT.crossingM, run.pace.speedMps * CONCEPT.walkMinS) /
-        CONCEPT.crossingM
+      ? Math.min(CONCEPT.crossingM, run.pace.speedMps * CONCEPT.walkMinS)
       : null;
 
   return (
@@ -174,7 +170,7 @@ export function HeroSignal() {
         </div>
       </div>
 
-      <CrossingStrip progress={progress} ghostProgress={ghostProgress} />
+      <CrossingStrip walkerM={walkerM} ghostM={ghostM} />
 
       <div className="flex flex-col gap-4">
         <h2 className="font-display text-h3">{conceptDemo.heading}</h2>
@@ -248,56 +244,71 @@ export function HeroSignal() {
   );
 }
 
+/** Strip layout in % of its width: the sidewalk, where the walker starts, the zebra, the far curb. */
+const STRIP = { sidewalk: 24, start: 5, farCurb: 10 } as const;
+const ZEBRA_PCT = 100 - STRIP.sidewalk - STRIP.farCurb;
+
+/** Metres from the curb → % of the strip. The sidewalk and the zebra use their own scales. */
+function stripPct(m: number): number {
+  if (m <= 0) {
+    return (
+      STRIP.start +
+      (STRIP.sidewalk - STRIP.start) * (1 + m / MEASURING.approachM)
+    );
+  }
+  return STRIP.sidewalk + ZEBRA_PCT * (m / CONCEPT.crossingM);
+}
+
 /**
- * Decorative crossing, not to scale: near curb, two sensor markers close together at
- * the start, the zebra, the far curb, the walker and (once a fixed 7 s walk would have
- * ended) a faint ghost where the walker would have been. Moves by transform only.
+ * Decorative crossing, not to scale: the sidewalk with the two sensor markers just
+ * before the curb, the zebra, the far curb, the walker and (once a fixed 7 s walk would
+ * have ended) a faint ghost where the walker would have been. Moves by transform only.
  */
 function CrossingStrip({
-  progress,
-  ghostProgress,
+  walkerM,
+  ghostM,
 }: {
-  progress: number;
-  ghostProgress: number | null;
+  walkerM: number;
+  ghostM: number | null;
 }) {
   return (
-    <div
-      aria-hidden="true"
-      className="flex h-14 w-full items-stretch overflow-hidden"
-    >
-      <div className="w-[10%] shrink-0 bg-curb/80" />
-      <div className="relative flex-1 bg-[repeating-linear-gradient(90deg,color-mix(in_srgb,var(--color-paint)_22%,transparent)_0_10px,transparent_10px_20px)]">
-        {SENSOR_MARKERS_M.map((m) => (
-          <span
-            key={m}
-            className="absolute inset-y-0 w-px bg-paint/70"
-            style={{ left: `${(m / CONCEPT.crossingM) * 100}%` }}
-          >
-            <span className="absolute top-0 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-paint" />
-          </span>
-        ))}
-        {ghostProgress !== null ? (
-          <Walker progress={ghostProgress} className="opacity-30" />
-        ) : null}
-        <Walker progress={progress} />
-      </div>
-      <div className="w-[10%] shrink-0 bg-curb/80" />
+    <div aria-hidden="true" className="relative h-14 w-full overflow-hidden">
+      {/* Sidewalks: lighter asphalt with a solid curb edge where they meet the zebra. */}
+      <div
+        className="absolute inset-y-0 left-0 border-r-[3px] border-curb bg-paint/10"
+        style={{ width: `${STRIP.sidewalk}%` }}
+      />
+      <div
+        className="absolute inset-y-0 bg-[repeating-linear-gradient(90deg,color-mix(in_srgb,var(--color-paint)_22%,transparent)_0_10px,transparent_10px_20px)]"
+        style={{ left: `${STRIP.sidewalk}%`, width: `${ZEBRA_PCT}%` }}
+      />
+      <div
+        className="absolute inset-y-0 right-0 border-l-[3px] border-curb bg-paint/10"
+        style={{ width: `${STRIP.farCurb}%` }}
+      />
+      {MEASURING.markersBeforeCurbM.map((m) => (
+        <span
+          key={m}
+          className="absolute inset-y-0 w-px bg-paint/70"
+          style={{ left: `${stripPct(-m)}%` }}
+        >
+          <span className="absolute top-0 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-paint" />
+        </span>
+      ))}
+      {ghostM !== null ? (
+        <Walker pct={stripPct(ghostM)} className="opacity-30" />
+      ) : null}
+      <Walker pct={stripPct(walkerM)} />
     </div>
   );
 }
 
-/** The mover is as wide as the zebra, so translating it by `progress` × its width carries the figure across. */
-function Walker({
-  progress,
-  className,
-}: {
-  progress: number;
-  className?: string;
-}) {
+/** The mover is as wide as the strip, so translating it by `pct` % carries the figure along. */
+function Walker({ pct, className }: { pct: number; className?: string }) {
   return (
     <div
       className="absolute inset-0"
-      style={{ transform: `translateX(${progress * 100}%)` }}
+      style={{ transform: `translateX(${pct}%)` }}
     >
       <Pictogram
         figure="walking"
