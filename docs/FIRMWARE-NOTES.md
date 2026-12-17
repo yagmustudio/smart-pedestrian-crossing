@@ -100,9 +100,11 @@ points (including gates adding nothing when a request is pending), the 100 cm ra
 sensors, both buzzer frequencies and periods, the LED states, the Gate A pins (D2 Trig, D3 Echo),
 the Gate B hold and `lastCycleEndMs = 0` at boot.
 
-## Deliberate difference from the firmware
+## What the hero shows instead
 
-The hero signal on the Overview page starts as if vehicles had already had their 5 s minimum
-green (`vehiclesAlreadyGreenMs` in `HeroSignal.tsx`), so a visitor's first press reacts at once.
-On the board, boot counts as a cycle end and the first crossing waits 5 s. This is a UX choice for
-the page, documented in the component. The Signal Lab keeps the firmware's boot behaviour.
+The hero on the Overview page does not run the firmware rules. It demonstrates the team's concept
+from the Week 8 design study: walk time = 6 m ÷ measured walking speed + 2 s, within 7–20 s
+(`src/lib/concept/speedModel.ts`), and says so under the demo. The firmware does not measure
+walking speed anywhere: every `millis()` in `arduino_A.txt` times a phase, a poll or the buzzer, and
+`arduino_B.txt` only holds D7 HIGH after a detection. The Signal Lab on the System page runs the
+firmware rules, including the 5 s of vehicle green after boot.

@@ -1,4 +1,8 @@
-/** Copy for the Overview page (brief section 4.3). Every timing comes from TIMING. */
+/**
+ * Copy for the Overview page (brief section 4.3). Prototype timings come from TIMING;
+ * the hero and "The idea" describe the design-study concept and use CONCEPT.
+ */
+import { CONCEPT, formatTenths } from "@/lib/concept/speedModel";
 import { DEMAND_POINTS, EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
 import { walkDurationMs } from "@/lib/signal/engine";
 import {
@@ -22,11 +26,11 @@ export type LampState = {
 
 export const hero = {
   title: ["Smart", "Pedestrian", "Crossing"],
-  lead: `A pedestrian signal that adapts to the people waiting at it. Two ultrasonic sensors and a push button register demand, and the walk phase stretches from ${secondsValue(TIMING.walkMinMs)} up to ${formatSecondsLong(TIMING.walkMaxMs)} to match.`,
+  lead: "A pedestrian signal that gives each person the time they need. Sensors measure how fast someone is walking, and the walk phase is extended so they can reach the other side safely.",
   facts: courseFacts,
   cta: { label: "See how it works", href: "/system" },
   headLabels: { vehicles: "Vehicles", pedestrians: "Pedestrians" },
-  liveSignalLabel: "Live pedestrian signal",
+  liveSignalLabel: "Concept demo: walk time from walking speed",
 };
 
 export const problem = {
@@ -45,15 +49,15 @@ export const idea = {
   steps: [
     {
       title: "Detect",
-      body: "An ultrasonic sensor at each end of the crossing, plus a push button, registers people waiting.",
+      body: "Ultrasonic sensors notice a person at the curb and time how fast they walk. A push button stays as a backup.",
     },
     {
       title: "Decide",
-      body: `An Arduino turns those signals into a demand score and waits until vehicles have had at least ${formatSecondsLong(TIMING.minVehicleGreenMs)} of green.`,
+      body: `The controller works out how long that person needs: the crossing length divided by their walking speed, plus a ${formatTenths(CONCEPT.safetyMarginS)}-second safety margin.`,
     },
     {
       title: "Adjust",
-      body: `The walk phase lasts ${formatSecondsLong(TIMING.walkBaseMs)} plus ${formatSecondsLong(TIMING.walkPerPointMs)} per demand point, up to ${formatSecondsLong(TIMING.walkMaxMs)}.`,
+      body: `The walk phase is extended to that time, from ${formatTenths(CONCEPT.walkMinS)} up to ${formatTenths(CONCEPT.walkMaxS)}\u00a0seconds, so slower walkers can finish crossing.`,
     },
     {
       title: "Inform",
@@ -68,9 +72,7 @@ export const vms = {
   label: "Road sign messages",
   messages: [
     { text: "GIVE WAY TO PEDESTRIANS" },
-    {
-      text: `WALK TIME ADAPTS TO DEMAND: ${secondsValue(TIMING.walkMinMs)}–${secondsValue(TIMING.walkMaxMs)} S`,
-    },
+    { text: "MORE TIME FOR SLOWER WALKERS" },
     { text: "NO CAMERAS. NO PERSONAL DATA." },
     { text: "YAYALARA YOL VERİN", lang: "tr" },
   ],
@@ -88,6 +90,8 @@ export type PhaseStep = {
 
 export const phases = {
   heading: "One crossing, six phases",
+  /** Shown above the heading: this section is the prototype, not the concept. */
+  subtitle: "How our prototype runs a crossing.",
   intro: `One example runs through every step: a single button press, a demand score of ${EXAMPLE_SCORE} and a ${secondsValue(exampleWalkMs)}-second walk.`,
   demandLabel: "Demand score",
   steps: [

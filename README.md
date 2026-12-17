@@ -1,9 +1,10 @@
 # Smart Pedestrian Crossing — project website
 
 Website for **Smart Pedestrian Crossing** (project P15), built by Team 7 for XXX497 Engineering
-Design at Istanbul Okan University, Fall 2026–2027. It explains what the prototype does, how its
-controller decides, what the team built, and lets visitors run the same timing rules in the
-browser (the hero signal and the Signal Lab).
+Design at Istanbul Okan University, Fall 2026–2027. It explains the team's concept (walk time from
+measured walking speed, shown in the hero demo), what the prototype does and how its controller
+decides, what the team built, and lets visitors run the prototype's timing rules in the browser
+(the Signal Lab).
 
 Website designed and developed by Yağmur Gökaydınoğlu.
 
@@ -40,7 +41,7 @@ src/
     providers/         Motion config, Lenis smooth scroll, zebra-curtain page transitions
     navigation/        TransitionLink, NavLinks
     motion/            Reveal, RevealText, ImageReveal, Parallax, Magnetic (the only animation primitives)
-    signal/            lamps, signal heads, LED digits, push button, hero signal, Signal Lab,
+    signal/            lamps, signal heads, LED digits, push button, hero concept demo, Signal Lab,
                        six-phase sequence, timing diagram, engine hook
     diagrams/          architecture diagram
     gallery/           grid, cards, lightbox, home track and carousel, placeholder frame
@@ -50,6 +51,7 @@ src/
                        timeline, gallery, signal)
   lib/
     signal/            constants.ts (all timings), engine.ts (+ tests), audio.ts, format.ts
+    concept/           speedModel.ts (+ tests): the design-study concept used by the hero demo
     hooks/             useMediaQuery, usePrefersReducedMotion, useInViewport
 public/images/project/ project photos
 scripts/               prepare-images.mjs
@@ -68,9 +70,10 @@ All copy lives in `src/content/`. Components never contain sentences or numbers 
   the Documents section does not render. To add one, put the file in `public/documents/` and add
   one line, e.g. `{ label: "Poster", href: "/documents/poster.pdf", sizeLabel: "PDF, 2.1 MB" }`.
   A listed file that is missing from `public/` is skipped at build time.
-- Timings: `src/lib/signal/constants.ts` is the only place timing numbers exist. Copy, tables,
-  diagrams, the hero signal and the Signal Lab all read from it, so a change there updates the
-  whole site.
+- Timings: `src/lib/signal/constants.ts` is the only place the prototype's timing numbers exist.
+  Copy, tables, diagrams and the Signal Lab all read from it, so a change there updates the whole
+  site. The hero demo shows the design-study concept instead; its numbers live only in
+  `src/lib/concept/speedModel.ts`, and its copy in `src/content/concept.ts`.
 - Team and roles: `src/content/team.ts`. Turkish names carry `lang: "tr"` so screen readers
   pronounce them correctly.
 - Milestones: `src/content/timeline.ts`.
@@ -104,15 +107,15 @@ no randomness: every function takes the current time and returns a new state, wh
 testable (`engine.test.ts`) and lets the hero, the Signal Lab and the tests share one source of
 truth.
 
-| Firmware                                                                     | Engine                                                                                                                                                              |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `loop()` reads the button (D4), the Gate B line (D8) and the Gate A sensor   | `registerInput()`: a new button request is worth 2 points, extra presses 1, a gate detection opens a request worth 1 and is otherwise ignored                       |
-| Start when `pedRequestPending` and `now − lastCycleEndMs ≥ MIN_CAR_GREEN_MS` | `advance()` starts the crossing at `max(requestAt, lastCycleEndAt + 5 s)`                                                                                           |
-| `calculatePedGreenDuration()`                                                | `walkDurationMs()`: 5 s + 2 s × score, limited to 5–15 s                                                                                                            |
-| `runCrossingSequence()`: yellow → walk with buzzer → clearance → reset       | `advance()` walks every phase boundary in order, even after a long pause; `deriveOutputs()` gives lamps, countdown and buzzer pattern                               |
-| The sequence blocks `loop()`                                                 | Inputs during a crossing are ignored and logged                                                                                                                     |
-| Boot counts as a cycle end (`lastCycleEndMs = 0`)                            | `createInitialState()`; the Signal Lab keeps this. The hero deliberately starts as if vehicles had already had their minimum green, so a first press reacts at once |
-| `setBuzzerCue()`: tone on for the first half of each period                  | `deriveOutputs().buzzerOn`; the sound follows it, so beeps last 300 ms (125 ms in the last 2 s)                                                                     |
+| Firmware                                                                     | Engine                                                                                                                                        |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `loop()` reads the button (D4), the Gate B line (D8) and the Gate A sensor   | `registerInput()`: a new button request is worth 2 points, extra presses 1, a gate detection opens a request worth 1 and is otherwise ignored |
+| Start when `pedRequestPending` and `now − lastCycleEndMs ≥ MIN_CAR_GREEN_MS` | `advance()` starts the crossing at `max(requestAt, lastCycleEndAt + 5 s)`                                                                     |
+| `calculatePedGreenDuration()`                                                | `walkDurationMs()`: 5 s + 2 s × score, limited to 5–15 s                                                                                      |
+| `runCrossingSequence()`: yellow → walk with buzzer → clearance → reset       | `advance()` walks every phase boundary in order, even after a long pause; `deriveOutputs()` gives lamps, countdown and buzzer pattern         |
+| The sequence blocks `loop()`                                                 | Inputs during a crossing are ignored and logged                                                                                               |
+| Boot counts as a cycle end (`lastCycleEndMs = 0`)                            | `createInitialState()`; the Signal Lab keeps this                                                                                             |
+| `setBuzzerCue()`: tone on for the first half of each period                  | `deriveOutputs().buzzerOn`; the sound follows it, so beeps last 300 ms (125 ms in the last 2 s)                                               |
 
 The final firmware is in `docs/source/firmware/` and is the source of truth. `docs/FIRMWARE-NOTES.md`
 traces every constant and pin to its file and line, and lists where the original brief differed.

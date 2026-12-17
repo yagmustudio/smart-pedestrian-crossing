@@ -27,7 +27,7 @@ export const site = {
   name: "Smart Pedestrian Crossing",
   shortName: "Smart Crossing",
   projectCode: "P15",
-  description: `A demand-responsive pedestrian signal built by Team 7 for XXX497 Engineering Design at Istanbul Okan University. Two ultrasonic sensors and a push button set a walk phase of ${secondsValue(TIMING.walkMinMs)} to ${secondsValue(TIMING.walkMaxMs)} seconds.`,
+  description: `A pedestrian signal concept by Team 7 at Istanbul Okan University that gives slower walkers more time to cross. The prototype adapts a ${secondsValue(TIMING.walkMinMs)}–${secondsValue(TIMING.walkMaxMs)}-second walk phase to demand from two ultrasonic sensors and a push button.`,
   url: resolveSiteUrl(),
   team: {
     name: "Team 7",

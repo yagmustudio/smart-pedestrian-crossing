@@ -21,12 +21,13 @@ export function useSoundToggle() {
 }
 
 /**
- * Sounds the buzzer exactly when the engine says it is on (`outputs.buzzerOn`),
- * at the engine's frequency, so beep length and rhythm follow the firmware's
- * setBuzzerCue(). Silent on phase exit, off-screen, hidden tab or sound off.
+ * Sounds the buzzer exactly when told it is on (`buzzerOn`), at the pattern's
+ * frequency. The Signal Lab passes the engine's outputs, so beep length and
+ * rhythm follow the firmware's setBuzzerCue(); the hero's concept demo passes
+ * the same pattern. Silent on phase exit, off-screen, hidden tab or sound off.
  */
 export function useBuzzer(
-  outputs: SignalOutputs,
+  outputs: Pick<SignalOutputs, "buzzer" | "buzzerOn">,
   enabled: boolean,
   active: boolean,
 ) {
