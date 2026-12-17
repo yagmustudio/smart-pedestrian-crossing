@@ -47,11 +47,6 @@ export const status = {
   running: "The crossing is already running.",
 };
 
-export const pushButtonCopy = {
-  label: "Press to cross",
-  waitLamp: "Wait",
-};
-
 export const soundCopy = {
   name: "Sound",
   on: "Sound on",

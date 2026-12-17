@@ -46,6 +46,8 @@ export const problem = {
 
 export const idea = {
   heading: "Detect, decide, adjust, inform.",
+  conceptNote:
+    "This is the concept from our design study. Further down, you'll see how our prototype runs a crossing.",
   steps: [
     {
       title: "Detect",
@@ -53,7 +55,7 @@ export const idea = {
     },
     {
       title: "Decide",
-      body: `The controller works out how long that person needs: the crossing length divided by their walking speed, plus a ${formatTenths(CONCEPT.safetyMarginS)}-second safety margin.`,
+      body: `The controller works out how long that person needs: the crossing length divided by their walking speed, plus a ${formatTenths(CONCEPT.safetyMarginS)}\u2011second safety margin.`,
     },
     {
       title: "Adjust",

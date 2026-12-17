@@ -14,6 +14,9 @@ export function IdeaSection() {
   return (
     <Section id="idea" labelledBy={TITLE_ID}>
       <SectionHeader id={TITLE_ID} title={idea.heading} bodyStart="right" />
+      <p className="mt-6 max-w-[52ch] text-body text-paint-worn">
+        {idea.conceptNote}
+      </p>
       <RevealGroup className="relative mt-16 lg:mt-24">
         {/* The road line the stops sit on. */}
         <span

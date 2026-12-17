@@ -41,7 +41,7 @@ src/
     providers/         Motion config, Lenis smooth scroll, zebra-curtain page transitions
     navigation/        TransitionLink, NavLinks
     motion/            Reveal, RevealText, ImageReveal, Parallax, Magnetic (the only animation primitives)
-    signal/            lamps, signal heads, LED digits, push button, hero concept demo, Signal Lab,
+    signal/            lamps, signal heads, LED digits, hero concept demo, Signal Lab,
                        six-phase sequence, timing diagram, engine hook
     diagrams/          architecture diagram
     gallery/           grid, cards, lightbox, home track and carousel, placeholder frame
