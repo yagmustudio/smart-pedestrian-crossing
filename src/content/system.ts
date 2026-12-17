@@ -18,7 +18,7 @@ export const systemHeader = {
 export const architecture = {
   heading: "Two boards, one wire",
   summary:
-    "Architecture diagram. Arduino B reads the Gate B ultrasonic sensor and sends detections over one signal wire, D7 to D8, with a shared ground. Arduino A reads the Gate A sensor and the push button, and drives the buzzer and the five signal LEDs. The pin map table below lists every connection.",
+    "Architecture diagram. Arduino B reads the Gate B ultrasonic sensor on D2 and D3 and sends detections over one signal wire, D7 to D8, with a shared ground. Arduino A reads the Gate A sensor on D2 and D3 and the push button on D4, and drives the buzzer on D5 and the five signal LEDs on D9 to D13. The pin map table below lists every connection.",
   lanes: {
     unitB: { title: "Arduino B", subtitle: "Gate B unit" },
     wire: { title: "The wire", subtitle: "Signal and ground" },
@@ -38,6 +38,7 @@ export const architecture = {
   /** Pin labels drawn in the diagram; they match the pin map below. */
   pins: {
     gateA: "D2 / D3",
+    gateB: "D2 / D3",
     button: "D4",
     buzzer: "D5",
     leds: "D9–D13",
@@ -69,7 +70,7 @@ export const demandScore = {
     {
       source: "Push button, extra press",
       points: points(DEMAND_POINTS.buttonExtraPress),
-      note: `While a request is waiting. Presses are debounced for ${formatMs(TIMING.buttonDebounceMs)}.`,
+      note: `While a request is waiting. After reading a press the controller pauses ${formatMs(TIMING.buttonDebounceMs)}, so a button held down counts again after every pause.`,
     },
     {
       source: "Gate A or Gate B detection",
@@ -177,13 +178,16 @@ export const timingReference: {
     },
     {
       label: "Buzzer during walk",
-      value: `${formatHz(TIMING.buzzer.normal.hz)}, every ${formatMs(TIMING.buzzer.normal.periodMs)}`,
+      value: `${formatHz(TIMING.buzzer.normal.hz)}, ${formatMs(TIMING.buzzer.normal.onMs)} on every ${formatMs(TIMING.buzzer.normal.periodMs)}`,
     },
     {
       label: "Buzzer in the urgent window",
-      value: `${formatHz(TIMING.buzzer.urgent.hz)}, every ${formatMs(TIMING.buzzer.urgent.periodMs)}`,
+      value: `${formatHz(TIMING.buzzer.urgent.hz)}, ${formatMs(TIMING.buzzer.urgent.onMs)} on every ${formatMs(TIMING.buzzer.urgent.periodMs)}`,
     },
-    { label: "Push-button debounce", value: formatMs(TIMING.buttonDebounceMs) },
+    {
+      label: "Pause after reading a button press",
+      value: formatMs(TIMING.buttonDebounceMs),
+    },
     { label: "Gate A sensor poll", value: formatMs(TIMING.gateAPollMs) },
     { label: "Gate B sensor poll", value: formatMs(TIMING.gateBPollMs) },
     { label: "Detection range", value: formatCm(TIMING.detectRangeCm) },
@@ -202,7 +206,7 @@ export const timingReference: {
 export const timingRuns = {
   heading: "How the timing runs",
   paragraphs: [
-    "While it listens, Arduino A never stops to wait. Its loop() checks the button, the Gate B line and the Gate A sensor on every pass and compares millis() timestamps, so all three inputs stay live while vehicles have green.",
+    `While it listens, Arduino A's loop() reads the button and the Gate B line on every pass and checks the Gate A sensor whenever ${formatMs(TIMING.gateAPollMs)} have passed, comparing millis() timestamps instead of waiting. The only pause is a short one after a button press is read, so all three inputs stay live while vehicles have green.`,
     "Once a crossing starts, runCrossingSequence() runs yellow, walk and clearance in order. loop() does not run during that time, so new inputs are read again only when the sequence ends and vehicles have green.",
   ],
   /** Firmware identifiers in the paragraphs, set in `<code>`. */
@@ -211,7 +215,7 @@ export const timingRuns = {
 
 export type PinRow = {
   board: "A" | "B";
-  pin: string | null;
+  pin: string;
   part: string;
   note: string;
 };
@@ -220,14 +224,11 @@ export const pinMap: {
   heading: string;
   caption: string;
   columns: string[];
-  /** Shown in the pin column while a pin is unconfirmed; the note explains it. */
-  unconfirmedPin: string;
   rows: PinRow[];
 } = {
   heading: "Pin map",
-  caption: "Every connection on both boards",
+  caption: "Every connection on both boards, from the firmware",
   columns: ["Board", "Pin", "Connected to", "Note"],
-  unconfirmedPin: "—",
   rows: [
     {
       board: "A",
@@ -256,9 +257,9 @@ export const pinMap: {
     { board: "A", pin: "GND", part: "Arduino B GND", note: "Common ground" },
     {
       board: "B",
-      pin: null,
+      pin: "D2 / D3",
       part: "HC-SR04, Gate B",
-      note: "Pins to be confirmed",
+      note: "Trig / Echo",
     },
     {
       board: "B",
@@ -330,7 +331,7 @@ export const designEvolution = {
     {
       aspect: "Button handling",
       study: "50 ms debounce and a 300 ms lockout.",
-      prototype: `${formatMs(TIMING.buttonDebounceMs)} debounce.`,
+      prototype: `A ${formatMs(TIMING.buttonDebounceMs)} pause after each press is read.`,
     },
   ],
   fullScaleHeading: "Specified for a full-scale version",

@@ -161,7 +161,7 @@ export const courseBlock = {
     { term: "University", detail: site.course.university },
     { term: "Term", detail: site.course.term },
     ...(site.course.supervisor
-      ? [{ term: "Supervisor", detail: site.course.supervisor }]
+      ? [{ term: "Supervisor", detail: site.course.supervisor, lang: "tr" }]
       : []),
     { term: "Jury presentation", detail: formatDate(site.juryDate) },
   ],

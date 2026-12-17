@@ -83,6 +83,6 @@ and surfaces use only `paint`, `paint-worn`, `asphalt`, `asphalt-deep`, `curb`, 
 
 ## Open questions (none block the build)
 
-- Supervisor name, Arduino B sensor pins, resistor values: hidden until confirmed.
-- Firmware `.ino` files: not provided yet; the engine follows section 2.3.
-- Photos: eight designed placeholders ship until real images are added.
+- Resistor values: not available, so not shown.
+- Firmware: provided on 17 December 2026; the engine follows it (`docs/FIRMWARE-NOTES.md`).
+- Photos: six real photos ship; six more are held back pending the team's decision.

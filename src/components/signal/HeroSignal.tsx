@@ -27,12 +27,16 @@ export function HeroSignal() {
   const ref = useRef<HTMLDivElement>(null);
   const statusId = useId();
   const active = useInViewport(ref);
+  // Deliberate UX choice, not firmware behaviour: the board boots with
+  // lastCycleEndMs = 0 (arduino_A.txt:26), so its first crossing waits for the
+  // 5 s minimum green. The hero starts as if the signal had already been running,
+  // so a visitor's first press reacts at once. The Signal Lab keeps the boot rule.
   const { state, outputs, input } = useSignalEngine({
     vehiclesAlreadyGreenMs: TIMING.minVehicleGreenMs,
     active,
   });
   const sound = useSoundToggle();
-  useBuzzer(outputs.buzzer, sound.enabled, active);
+  useBuzzer(outputs, sound.enabled, active);
 
   const countdown =
     outputs.remainingMs === null ? null : Math.ceil(outputs.remainingMs / 1000);

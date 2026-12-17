@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
 import { walkDurationMs } from "@/lib/signal/engine";
 import { formatSeconds } from "@/lib/signal/format";
-import { buzzerTickOffsets } from "./buzzerTicks";
+import { buzzerBeeps } from "./buzzerBeeps";
 import { LIGHT, type LampColor } from "./Lamp";
 
 /** Highest score that still lengthens the walk; the control offers 1 to this. */
@@ -98,7 +98,7 @@ export function TimingDiagram() {
   const walkMs = walkDurationMs(score);
   const walkEnd = WALK_START_MS + walkMs;
   const clearEnd = walkEnd + TIMING.clearanceMs;
-  const ticks = buzzerTickOffsets(walkMs);
+  const beeps = buzzerBeeps(walkMs);
 
   return (
     <figure className="flex flex-col gap-10">
@@ -180,11 +180,15 @@ export function TimingDiagram() {
           </Row>
           <Row label={timingDiagram.rows.buzzer}>
             <span className="absolute inset-x-0 top-1/2 h-px bg-paint/15" />
-            {ticks.map((t) => (
+            {/* Each bar is one beep: tone on for half of every period (setBuzzerCue()). */}
+            {beeps.map((beep) => (
               <span
-                key={t}
-                className="absolute inset-y-1 w-px bg-paint"
-                style={{ left: pct(WALK_START_MS + t) }}
+                key={beep.startMs}
+                className="absolute inset-y-1 min-w-px bg-paint"
+                style={{
+                  left: pct(WALK_START_MS + beep.startMs),
+                  width: pct(beep.endMs - beep.startMs),
+                }}
               />
             ))}
           </Row>

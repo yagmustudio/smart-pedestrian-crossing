@@ -167,13 +167,42 @@ describe("crossing sequence", () => {
     expect(late.buzzer).toEqual(TIMING.buzzer.urgent);
   });
 
+  it("sounds the tone for the first half of each period, like setBuzzerCue()", () => {
+    let s = registerInput(ready(), "button", T0);
+    const walkStart = T0 + TIMING.vehicleYellowMs; // 12 000, a multiple of 600 and 250
+    s = advance(s, walkStart);
+    const on = (t: number) => deriveOutputs(s, t).buzzerOn;
+
+    // Normal pattern: 1200 Hz, on while t % 600 < 300.
+    expect([
+      on(walkStart),
+      on(walkStart + 299),
+      on(walkStart + 300),
+      on(walkStart + 599),
+    ]).toEqual([true, true, false, false]);
+    // Urgent pattern from 2 s before the end: 1800 Hz, on while t % 250 < 125.
+    const urgentFrom = walkStart + 9000 - TIMING.urgentWindowMs;
+    expect([
+      on(urgentFrom),
+      on(urgentFrom + 124),
+      on(urgentFrom + 125),
+      on(urgentFrom + 249),
+    ]).toEqual([true, true, false, false]);
+  });
+
   it("keeps the buzzer silent outside the walk phase", () => {
     let s = registerInput(ready(), "button", T0);
     s = advance(s, T0);
-    expect(deriveOutputs(s, T0).buzzer).toBeNull();
+    expect(deriveOutputs(s, T0)).toMatchObject({
+      buzzer: null,
+      buzzerOn: false,
+    });
     const clear = T0 + TIMING.vehicleYellowMs + 9000;
     s = advance(s, clear);
-    expect(deriveOutputs(s, clear).buzzer).toBeNull();
+    expect(deriveOutputs(s, clear)).toMatchObject({
+      buzzer: null,
+      buzzerOn: false,
+    });
   });
 
   it("caps the walk at 15 s however many presses arrive", () => {

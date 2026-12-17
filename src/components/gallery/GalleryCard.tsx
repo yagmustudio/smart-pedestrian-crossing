@@ -13,6 +13,12 @@ type GalleryCardProps = {
   onOpen?: () => void;
   buttonRef?: Ref<HTMLButtonElement>;
   onImageLoad?: () => void;
+  /**
+   * The first card of the page: on phones it sits at the fold and is the Largest
+   * Contentful Paint. It is preloaded and shown without the reveal, so its paint
+   * never waits for JavaScript.
+   */
+  lead?: boolean;
   className?: string;
 };
 
@@ -28,6 +34,7 @@ export function GalleryCard({
   onOpen,
   buttonRef,
   onImageLoad,
+  lead = false,
   className,
 }: GalleryCardProps) {
   const image = (
@@ -36,28 +43,33 @@ export function GalleryCard({
       sizes={sizes}
       aspect={aspect}
       zoomOnHover={Boolean(onOpen)}
+      preload={lead}
       onLoad={onImageLoad}
     />
   );
 
+  const frame = onOpen ? (
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onOpen}
+      aria-label={galleryCopy.open(item.caption)}
+      aria-haspopup="dialog"
+      className="group block w-full cursor-zoom-in rounded-control focus-visible:[outline-offset:-4px]"
+    >
+      {image}
+    </button>
+  ) : (
+    image
+  );
+
   return (
     <figure className={cn("flex flex-col gap-3", className)}>
-      <ImageReveal className="rounded-control">
-        {onOpen ? (
-          <button
-            ref={buttonRef}
-            type="button"
-            onClick={onOpen}
-            aria-label={galleryCopy.open(item.caption)}
-            aria-haspopup="dialog"
-            className="group block w-full cursor-zoom-in rounded-control focus-visible:[outline-offset:-4px]"
-          >
-            {image}
-          </button>
-        ) : (
-          image
-        )}
-      </ImageReveal>
+      {lead ? (
+        <div className="overflow-hidden rounded-control">{frame}</div>
+      ) : (
+        <ImageReveal className="rounded-control">{frame}</ImageReveal>
+      )}
       <figcaption className="text-small text-paint-worn">
         {item.caption}
       </figcaption>

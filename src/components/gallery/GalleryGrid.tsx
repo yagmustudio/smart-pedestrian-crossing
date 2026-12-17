@@ -102,6 +102,7 @@ function PopulatedGrid({ items }: { items: GalleryEntry[] }) {
                   item={item}
                   sizes={single ? SIZES_SINGLE : SIZES}
                   onOpen={() => open(index)}
+                  lead={index === 0}
                   buttonRef={(node) => {
                     buttonRefs.current[index] = node;
                   }}

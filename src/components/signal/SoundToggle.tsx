@@ -1,9 +1,9 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { soundCopy } from "@/content/signal";
-import { beep, unlockAudio } from "@/lib/signal/audio";
+import { createTone, unlockAudio, type Tone } from "@/lib/signal/audio";
 import type { SignalOutputs } from "@/lib/signal/engine";
 import { cn } from "@/lib/cn";
 
@@ -21,24 +21,30 @@ export function useSoundToggle() {
 }
 
 /**
- * Plays the buzzer pattern during the walk phase: one short beep per period,
- * mirroring the firmware's normal and urgent tones. Stops on phase exit,
- * off-screen, hidden tab or sound off.
+ * Sounds the buzzer exactly when the engine says it is on (`outputs.buzzerOn`),
+ * at the engine's frequency, so beep length and rhythm follow the firmware's
+ * setBuzzerCue(). Silent on phase exit, off-screen, hidden tab or sound off.
  */
 export function useBuzzer(
-  buzzer: SignalOutputs["buzzer"],
+  outputs: SignalOutputs,
   enabled: boolean,
   active: boolean,
 ) {
-  const hz = buzzer?.hz ?? null;
-  const periodMs = buzzer?.periodMs ?? null;
+  const toneRef = useRef<Tone | null>(null);
+  const hz =
+    enabled && active && outputs.buzzerOn ? (outputs.buzzer?.hz ?? null) : null;
 
   useEffect(() => {
-    if (!enabled || !active || hz === null || periodMs === null) return;
-    beep(hz);
-    const timer = window.setInterval(() => beep(hz), periodMs);
-    return () => window.clearInterval(timer);
-  }, [enabled, active, hz, periodMs]);
+    toneRef.current ??= createTone();
+    const tone = toneRef.current;
+    if (hz === null) {
+      tone.stop();
+      return;
+    }
+    tone.start(hz);
+  }, [hz]);
+
+  useEffect(() => () => toneRef.current?.stop(), []);
 }
 
 type SoundToggleProps = {

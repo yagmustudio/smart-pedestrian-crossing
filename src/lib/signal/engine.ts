@@ -42,7 +42,9 @@ export interface SignalOutputs {
   pedestrian: "red" | "green";
   remainingMs: number | null; // walk phase only
   urgent: boolean; // remainingMs <= urgentWindowMs
-  buzzer: { hz: number; periodMs: number } | null;
+  buzzer: { hz: number; periodMs: number; onMs: number } | null; // walk phase only
+  /** The tone is sounding right now (first half of each period). */
+  buzzerOn: boolean;
   minGreenRemainingMs: number; // listening phase only
 }
 
@@ -225,6 +227,7 @@ export function deriveOutputs(state: SignalState, now: number): SignalOutputs {
         remainingMs: null,
         urgent: false,
         buzzer: null,
+        buzzerOn: false,
         minGreenRemainingMs: Math.max(
           0,
           state.lastCycleEndAt + TIMING.minVehicleGreenMs - now,
@@ -237,19 +240,26 @@ export function deriveOutputs(state: SignalState, now: number): SignalOutputs {
         remainingMs: null,
         urgent: false,
         buzzer: null,
+        buzzerOn: false,
         minGreenRemainingMs: 0,
       };
     case "walk": {
       const walkMs = state.walkMs ?? walkDurationMs(state.demandScore);
       const remainingMs = Math.max(0, state.phaseStartedAt + walkMs - now);
-      // Mirrors the 20 ms buzzer step: faster, higher pulse in the urgent window.
+      // Mirrors the walk loop in runCrossingSequence() (A:83–88): urgent when
+      // remaining <= 2000, then setBuzzerCue() (A:50–62) sounds the tone while
+      // t % period < period / 2, with t on the controller clock.
       const urgent = remainingMs <= TIMING.urgentWindowMs;
+      const buzzer = urgent ? TIMING.buzzer.urgent : TIMING.buzzer.normal;
+      const phaseInPeriod =
+        ((now % buzzer.periodMs) + buzzer.periodMs) % buzzer.periodMs;
       return {
         vehicle: "red",
         pedestrian: "green",
         remainingMs,
         urgent,
-        buzzer: urgent ? TIMING.buzzer.urgent : TIMING.buzzer.normal,
+        buzzer,
+        buzzerOn: phaseInPeriod < buzzer.onMs,
         minGreenRemainingMs: 0,
       };
     }
@@ -260,6 +270,7 @@ export function deriveOutputs(state: SignalState, now: number): SignalOutputs {
         remainingMs: null,
         urgent: false,
         buzzer: null,
+        buzzerOn: false,
         minGreenRemainingMs: 0,
       };
   }

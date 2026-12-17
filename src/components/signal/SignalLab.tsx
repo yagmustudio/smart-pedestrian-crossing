@@ -56,7 +56,7 @@ export function SignalLab() {
   const active = useInViewport(ref);
   const { state, now, outputs, input, reset } = useSignalEngine({ active });
   const sound = useSoundToggle();
-  useBuzzer(outputs.buzzer, sound.enabled, active);
+  useBuzzer(outputs, sound.enabled, active);
   const reduced = usePrefersReducedMotion();
   const [wirePulses, setWirePulses] = useState(0);
 

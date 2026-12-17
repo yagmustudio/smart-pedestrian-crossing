@@ -42,3 +42,6 @@ next-env.d.ts
 
 # raw photos for scripts/prepare-images.mjs
 /assets-raw
+
+# raw phone photos and firmware drop (never commit: EXIF/GPS)
+/images/

@@ -1,25 +1,43 @@
 // Prepares project photos for the gallery: `npm run images`.
 //
-//   assets-raw/project/*.{jpg,jpeg,png,webp,avif}  (git-ignored originals, e.g. straight off a phone)
-//     → public/images/project/<name>.jpg           (upright, long edge ≤ 2400 px, JPEG q82 mozjpeg,
-//                                                    ALL metadata stripped, including GPS location)
-//     → src/content/gallery.meta.json              (width, height and a 16 px blur placeholder for
-//                                                    every image in public/images/project/)
+//   <input>/*.{jpg,jpeg,png,webp,avif}  (git-ignored originals, e.g. straight off a phone;
+//                                        extensions in any letter case, other files are skipped)
+//     → public/images/project/<name>.jpg  (upright, long edge ≤ 2400 px, JPEG mozjpeg ≤ 700 KB,
+//                                          ALL metadata stripped, including GPS location)
+//     → src/content/gallery.meta.json     (width, height and a 16 px blur placeholder for
+//                                          every image in public/images/project/)
+//
+// Options:
+//   --in <dir>        input folder, relative to the project root (default: assets-raw/project)
+//   --names <file>    JSON map { "source file": "output name" }, e.g. { "4.jpeg": "01-prototype-front" }.
+//                     When given, only the listed files are converted, under those names.
+//                     Without it, each file keeps its own name in kebab case.
+//
+//   npm run images -- --in images --names scripts/project-photos.json
 //
 // Safe to run again: unchanged files are not rewritten. HEIC/HEIF files are rejected.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const RAW_DIR = path.join(ROOT, "assets-raw/project");
+const { values: args } = parseArgs({
+  options: {
+    in: { type: "string", default: "assets-raw/project" },
+    names: { type: "string" },
+  },
+});
+const RAW_DIR = path.resolve(ROOT, args.in);
 const OUT_DIR = path.join(ROOT, "public/images/project");
 const META_FILE = path.join(ROOT, "src/content/gallery.meta.json");
 const PUBLIC_PREFIX = "/images/project/";
 
 const LONG_EDGE_PX = 2400;
-const JPEG_QUALITY = 82;
+const MAX_BYTES = 700 * 1024;
+// Tried in order until the file fits MAX_BYTES. Only compression changes, never colour.
+const JPEG_QUALITIES = [82, 78, 74, 70, 66];
 const BLUR_PX = 16;
 const BLUR_QUALITY = 50;
 // Transparent PNG/WebP areas become the site's asphalt instead of JPEG's default black.
@@ -28,6 +46,35 @@ const FLATTEN_BACKGROUND = "#202326";
 const INPUT_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
 const REJECTED_EXTENSIONS = new Set([".heic", ".heif"]);
 const NAME_PATTERN = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** { "4.jpeg": "01-prototype-front" } from --names, or null. */
+async function readNameMap() {
+  if (!args.names) return null;
+  return JSON.parse(await readFile(path.resolve(ROOT, args.names), "utf8"));
+}
+
+/**
+ * Upright, resized, metadata-free JPEG. Steps the quality down until the file
+ * fits MAX_BYTES; returns the last attempt (with its size) if none fits.
+ */
+async function encode(file) {
+  const upright = sharp(file)
+    .rotate()
+    .resize({
+      width: LONG_EDGE_PX,
+      height: LONG_EDGE_PX,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .flatten({ background: FLATTEN_BACKGROUND });
+  let data = null;
+  let quality = 0;
+  for (quality of JPEG_QUALITIES) {
+    data = await upright.clone().jpeg({ quality, mozjpeg: true }).toBuffer();
+    if (data.length <= MAX_BYTES) break;
+  }
+  return { data, quality };
+}
 
 /** "01 Front View" → "01-front-view". */
 function toKebabCase(name) {
@@ -69,7 +116,7 @@ async function listFiles(dir) {
   }
 }
 
-/** Converts the originals in assets-raw/project/. Returns the number of errors. */
+/** Converts the originals in the input folder. Returns the number of errors. */
 async function convertOriginals() {
   const files = await listFiles(RAW_DIR);
   if (files.length === 0) {
@@ -79,6 +126,7 @@ async function convertOriginals() {
     return 0;
   }
 
+  const nameMap = await readNameMap();
   let errors = 0;
   const outputs = new Map();
 
@@ -92,11 +140,17 @@ async function convertOriginals() {
       continue;
     }
     if (!INPUT_EXTENSIONS.has(ext)) {
-      console.warn(`- ${file}: skipped (use JPG, PNG, WebP or AVIF).`);
+      console.warn(
+        `- ${file}: skipped (not an image; use JPG, PNG, WebP or AVIF).`,
+      );
+      continue;
+    }
+    if (nameMap && !(file in nameMap)) {
+      console.log(`- ${file}: skipped (not listed in ${args.names}).`);
       continue;
     }
 
-    const name = toKebabCase(base);
+    const name = toKebabCase(nameMap ? nameMap[file] : base);
     if (!name) {
       console.error(
         `✗ ${file}: the file name has no letters or digits to keep.`,
@@ -117,21 +171,19 @@ async function convertOriginals() {
     try {
       // No withMetadata()/keepMetadata(): sharp drops EXIF (GPS, camera, date), XMP and IPTC,
       // and converts to sRGB without embedding the ICC profile. rotate() applies EXIF orientation first.
-      const data = await sharp(path.join(RAW_DIR, file))
-        .rotate()
-        .resize({
-          width: LONG_EDGE_PX,
-          height: LONG_EDGE_PX,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .flatten({ background: FLATTEN_BACKGROUND })
-        .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
-        .toBuffer();
+      const { data, quality } = await encode(path.join(RAW_DIR, file));
+      const kb = Math.round(data.length / 1024);
+      if (data.length > MAX_BYTES) {
+        console.error(
+          `✗ ${file}: ${kb} KB even at quality ${quality}; over the 700 KB budget.`,
+        );
+        errors += 1;
+        continue;
+      }
       const written = await writeIfChanged(path.join(OUT_DIR, outName), data);
-      const renamed = name === base ? "" : ` (renamed from ${file})`;
+      const renamed = name === base ? "" : ` (from ${file})`;
       console.log(
-        `${written ? "✓" : "="} ${outName}${renamed}${written ? "" : " unchanged"}`,
+        `${written ? "✓" : "="} ${outName}${renamed}, ${kb} KB, q${quality}${written ? "" : ", unchanged"}`,
       );
       if (!NAME_PATTERN.test(name)) {
         console.warn(

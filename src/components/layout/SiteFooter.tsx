@@ -53,7 +53,13 @@ export function SiteFooter() {
                 { term: "Faculty", detail: site.course.faculty },
                 { term: "Term", detail: site.course.term },
                 ...(site.course.supervisor
-                  ? [{ term: "Supervisor", detail: site.course.supervisor }]
+                  ? [
+                      {
+                        term: "Supervisor",
+                        detail: site.course.supervisor,
+                        lang: "tr",
+                      },
+                    ]
                   : []),
               ]}
             />

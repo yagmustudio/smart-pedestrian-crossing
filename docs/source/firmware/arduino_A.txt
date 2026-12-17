@@ -1,0 +1,160 @@
+// --- Pin Tanimlari ---
+const int TRIG_A_PIN = 2;
+const int ECHO_A_PIN = 3;
+const int PED_BTN_PIN = 4;
+const int BUZZER_PIN = 5;
+const int IN_FROM_B_PIN = 8;
+
+const int PED_GREEN_PIN = 9;
+const int PED_RED_PIN = 10;
+const int CAR_GREEN_PIN = 11;
+const int CAR_YELLOW_PIN = 12;
+const int CAR_RED_PIN = 13;
+
+// --- Esik ve Zaman Parametreleri ---
+const long DETECT_DISTANCE_CM = 100;
+
+const unsigned long MIN_CAR_GREEN_MS = 5000;
+const unsigned long MIN_PED_GREEN_MS = 5000;
+const unsigned long MAX_PED_GREEN_MS = 15000;
+const unsigned long CAR_YELLOW_MS = 2000;
+const unsigned long CLEARANCE_MS = 1500;
+
+// --- Durum Degiskenleri ---
+bool pedRequestPending = false;
+int demandScore = 0;
+unsigned long lastCycleEndMs = 0;
+unsigned long lastSensorCheckMs = 0;
+unsigned long lastLogMs = 0;
+
+long readDistanceCm(int trigPin, int echoPin) {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH, 25000);
+  if (duration == 0) return 999;
+  return (duration * 0.0343) / 2;
+}
+
+void setTrafficPhase(bool carGreen, bool carYellow, bool carRed, bool pedGreen, bool pedRed) {
+  digitalWrite(CAR_GREEN_PIN, carGreen ? HIGH : LOW);
+  digitalWrite(CAR_YELLOW_PIN, carYellow ? HIGH : LOW);
+  digitalWrite(CAR_RED_PIN, carRed ? HIGH : LOW);
+  digitalWrite(PED_GREEN_PIN, pedGreen ? HIGH : LOW);
+  digitalWrite(PED_RED_PIN, pedRed ? HIGH : LOW);
+}
+
+void setBuzzerCue(bool active, bool urgent) {
+  if (!active) {
+    noTone(BUZZER_PIN);
+    return;
+  }
+  unsigned long t = millis();
+  unsigned long period = urgent ? 250 : 600;
+  if ((t % period) < (period / 2)) {
+    tone(BUZZER_PIN, urgent ? 1800 : 1200);
+  } else {
+    noTone(BUZZER_PIN);
+  }
+}
+
+unsigned long calculatePedGreenDuration() {
+  unsigned long extra = (unsigned long)demandScore * 2000;
+  unsigned long target = MIN_PED_GREEN_MS + extra;
+  if (target > MAX_PED_GREEN_MS) target = MAX_PED_GREEN_MS;
+  return target;
+}
+
+void runCrossingSequence(unsigned long pedGreenDurationMs) {
+  Serial.print("Gecis basliyor. Yaya Yesil Sure (ms): ");
+  Serial.println(pedGreenDurationMs);
+
+  // 1. Araclara Sari
+  setTrafficPhase(false, true, false, false, true);
+  setBuzzerCue(false, false);
+  delay(CAR_YELLOW_MS);
+
+  // 2. Araclara Kirmizi, Yayalara Yesil + Buzzer Uyarisi
+  setTrafficPhase(false, false, true, true, false);
+  unsigned long startMs = millis();
+  while (millis() - startMs < pedGreenDurationMs) {
+    unsigned long remaining = pedGreenDurationMs - (millis() - startMs);
+    bool urgent = (remaining <= 2000);
+    setBuzzerCue(true, urgent);
+    delay(20);
+  }
+
+  // 3. Kapanis / Guvenlik Tamponu
+  setBuzzerCue(false, false);
+  setTrafficPhase(false, false, true, false, true);
+  delay(CLEARANCE_MS);
+
+  // 4. Normal Akisa Donus (Araclara Yesil)
+  setTrafficPhase(true, false, false, false, true);
+  pedRequestPending = false;
+  demandScore = 0;
+  lastCycleEndMs = millis();
+  Serial.println("Normal akisa donuldu (Arac Yesil).");
+}
+
+void setup() {
+  pinMode(TRIG_A_PIN, OUTPUT);
+  pinMode(ECHO_A_PIN, INPUT);
+  pinMode(PED_BTN_PIN, INPUT_PULLUP);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(IN_FROM_B_PIN, INPUT);
+
+  pinMode(PED_GREEN_PIN, OUTPUT);
+  pinMode(PED_RED_PIN, OUTPUT);
+  pinMode(CAR_GREEN_PIN, OUTPUT);
+  pinMode(CAR_YELLOW_PIN, OUTPUT);
+  pinMode(CAR_RED_PIN, OUTPUT);
+
+  setTrafficPhase(true, false, false, false, true);
+  setBuzzerCue(false, false);
+
+  Serial.begin(9600);
+  Serial.println("Arduino A (USB / Powerbank + Buzzer) baslatildi.");
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  // Buton kontrolu (INPUT_PULLUP: basilinca LOW)
+  if (digitalRead(PED_BTN_PIN) == LOW) {
+    if (!pedRequestPending) demandScore += 2;
+    else demandScore += 1;
+    pedRequestPending = true;
+    delay(180);
+  }
+
+  // Kapi B kablo sinyali kontrolu
+  if (digitalRead(IN_FROM_B_PIN) == HIGH) {
+    if (!pedRequestPending) demandScore += 1;
+    pedRequestPending = true;
+  }
+
+  // Kapi A ultrasonik sensor kontrolu
+  if (now - lastSensorCheckMs >= 150) {
+    lastSensorCheckMs = now;
+    long distA = readDistanceCm(TRIG_A_PIN, ECHO_A_PIN);
+    if (distA > 0 && distA <= DETECT_DISTANCE_CM) {
+      if (!pedRequestPending) demandScore += 1;
+      pedRequestPending = true;
+    }
+  }
+
+  if (now - lastLogMs >= 1500) {
+    lastLogMs = now;
+    Serial.print("Guc: USB/5V | Talep: ");
+    Serial.println(pedRequestPending ? "VAR" : "YOK");
+  }
+
+  if (pedRequestPending && (now - lastCycleEndMs >= MIN_CAR_GREEN_MS)) {
+    unsigned long greenTime = calculatePedGreenDuration();
+    runCrossingSequence(greenTime);
+  }
+}

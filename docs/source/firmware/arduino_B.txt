@@ -1,0 +1,53 @@
+const int TRIG_PIN = 2;
+const int ECHO_PIN = 3;
+const int OUT_TO_A_PIN = 7;
+
+const long DETECT_DISTANCE_CM = 100;
+const unsigned long HOLD_SIGNAL_MS = 1500;
+
+unsigned long holdUntilMs = 0;
+unsigned long lastScanMs = 0;
+
+long readDistanceCm() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long duration = pulseIn(ECHO_PIN, HIGH, 25000);
+  if (duration == 0) return 999;
+  return (duration * 0.0343) / 2;
+}
+
+void setup() {
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+  pinMode(OUT_TO_A_PIN, OUTPUT);
+  digitalWrite(OUT_TO_A_PIN, LOW);
+
+  Serial.begin(9600);
+  Serial.println("Arduino B (Kapi B) hazir.");
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  if (now - lastScanMs >= 120) {
+    lastScanMs = now;
+    long dist = readDistanceCm();
+
+    if (dist > 0 && dist <= DETECT_DISTANCE_CM) {
+      holdUntilMs = now + HOLD_SIGNAL_MS;
+    }
+  }
+
+  bool active = (now < holdUntilMs);
+  digitalWrite(OUT_TO_A_PIN, active ? HIGH : LOW);
+
+  static bool prevActive = false;
+  if (active != prevActive) {
+    prevActive = active;
+    Serial.println(active ? "Kapi B: Algilama VAR (HIGH)" : "Kapi B: Bos (LOW)");
+  }
+}

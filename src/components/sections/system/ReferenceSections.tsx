@@ -104,11 +104,7 @@ export function PinMapSection() {
               ]}
               rows={pinMap.rows.map((row) => [
                 boardName[row.board],
-                row.pin === null ? (
-                  pinMap.unconfirmedPin
-                ) : (
-                  <code>{row.pin}</code>
-                ),
+                <code key="pin">{row.pin}</code>,
                 row.part,
                 <span key="note" className="text-paint-worn">
                   {row.note}

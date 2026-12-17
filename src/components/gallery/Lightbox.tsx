@@ -199,17 +199,20 @@ export function Lightbox({
                   type="button"
                   onClick={() => step(-1)}
                   aria-label={galleryCopy.previous}
-                  className={cn(buttonClass, "size-11 px-0")}
+                  className={cn(buttonClass, "size-11")}
                 >
-                  <ChevronLeft aria-hidden="true" className="size-6" />
+                  <ChevronLeft aria-hidden="true" className="size-6 shrink-0" />
                 </button>
                 <button
                   type="button"
                   onClick={() => step(1)}
                   aria-label={galleryCopy.next}
-                  className={cn(buttonClass, "size-11 px-0")}
+                  className={cn(buttonClass, "size-11")}
                 >
-                  <ChevronRight aria-hidden="true" className="size-6" />
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="size-6 shrink-0"
+                  />
                 </button>
               </div>
             ) : null}

@@ -216,7 +216,7 @@ function HorizontalDrawing({
       <Wire d="M1060 292H1100" {...motion} />
       <Wire d="M1060 342H1100" {...motion} />
 
-      {/* Arduino B: the Gate B sensor's pins are unconfirmed, so none are drawn. */}
+      {/* Arduino B: the Gate B sensor on D2 (Trig) / D3 (Echo), arduino_B.txt:1–2. */}
       <Box x={40} y={140} width={220} height={56} />
       <Text x={150} y={168} size={18} anchor="middle" center className={LABEL}>
         {parts.gateBSensor}
@@ -224,6 +224,9 @@ function HorizontalDrawing({
       <Box x={40} y={250} width={300} height={150} board />
       <Text x={56} y={386} size={18} className={TITLE}>
         {lanes.unitB.title}
+      </Text>
+      <Text x={150} y={272} size={16} anchor="middle" center className={PIN}>
+        {pins.gateB}
       </Text>
       <Text x={326} y={292} size={16} anchor="end" center className={PIN}>
         {pins.signalOut}
@@ -345,6 +348,9 @@ function VerticalDrawing({
       <Box x={0} y={150} width={300} height={96} board />
       <Text x={14} y={232} size={15} className={TITLE}>
         {lanes.unitB.title}
+      </Text>
+      <Text x={100} y={172} size={13} anchor="middle" center className={PIN}>
+        {pins.gateB}
       </Text>
       <Text x={170} y={228} size={13} anchor="middle" center className={PIN}>
         {pins.signalOut}

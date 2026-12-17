@@ -15,22 +15,25 @@ import { TransitionProvider } from "@/components/providers/TransitionProvider";
 import { site } from "@/content/site";
 import "./globals.css";
 
-// latin-ext carries the Turkish letters (ğ ş ı İ ö ü ç); without it they fall back silently.
+// `subsets` only chooses which files are PRELOADED (see findFontFilesInCss in next/font):
+// every @font-face, including latin-ext with the Turkish letters (ğ ş ı İ ö ü ç), is still
+// emitted and loads on demand through its unicode-range. Preloading latin alone keeps the
+// first paint lighter on mobile.
 const overpass = Overpass({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-overpass",
   display: "swap",
 });
 
 const atkinson = Atkinson_Hyperlegible_Next({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-atkinson",
   display: "swap",
   adjustFontFallback: false,
 });
 
 const atkinsonMono = Atkinson_Hyperlegible_Mono({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-atkinson-mono",
   display: "swap",
   adjustFontFallback: false,

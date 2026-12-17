@@ -146,7 +146,7 @@ export const timingDiagram = {
   axisLabel: "Time in seconds",
   scoreControlLabel: "Demand score",
   summary: (score: number, walkMs: number) =>
-    `Timing diagram for demand score ${score}: vehicle green for at least ${formatSecondsLong(TIMING.minVehicleGreenMs)}, yellow for ${formatSecondsLong(TIMING.vehicleYellowMs)}, then red while pedestrians walk for ${formatSecondsLong(walkMs)} and during ${formatSecondsLong(TIMING.clearanceMs)} of clearance. The buzzer ticks every ${formatMs(TIMING.buzzer.normal.periodMs)}, then every ${formatMs(TIMING.buzzer.urgent.periodMs)} in the last ${formatSecondsLong(TIMING.urgentWindowMs)}.`,
+    `Timing diagram for demand score ${score}: vehicle green for at least ${formatSecondsLong(TIMING.minVehicleGreenMs)}, yellow for ${formatSecondsLong(TIMING.vehicleYellowMs)}, then red while pedestrians walk for ${formatSecondsLong(walkMs)} and during ${formatSecondsLong(TIMING.clearanceMs)} of clearance. The buzzer sounds for ${formatMs(TIMING.buzzer.normal.onMs)} every ${formatMs(TIMING.buzzer.normal.periodMs)}, then for ${formatMs(TIMING.buzzer.urgent.onMs)} every ${formatMs(TIMING.buzzer.urgent.periodMs)} in the last ${formatSecondsLong(TIMING.urgentWindowMs)}.`,
 };
 
 export const galleryTeaser = {

@@ -10,11 +10,11 @@ import { documentsCopy } from "@/content/team";
 const TITLE_ID = "documents-title";
 
 /**
- * Documents that are switched on and actually present in /public, checked at
- * build time so a missing file never becomes a broken link.
+ * Documents listed in `site.documents` that are actually present in /public,
+ * checked at build time so a missing file never becomes a broken link. With
+ * none, the section does not render at all.
  */
 export function availableDocuments() {
-  if (!site.features.showDocuments) return [];
   return site.documents.filter((doc) =>
     existsSync(join(process.cwd(), "public", doc.href.replace(/^\//, ""))),
   );

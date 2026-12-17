@@ -40,8 +40,8 @@ export const site = {
     faculty: "Faculty of Engineering and Natural Sciences",
     university: "Istanbul Okan University",
     term: "Fall 2026–2027",
-    /** Fill in when confirmed. While null, the supervisor line is hidden everywhere. */
-    supervisor: null as string | null,
+    /** Shown in the footer and the Team course block, with lang="tr". Set to null to hide it. */
+    supervisor: "Prof. Dr. Cihan Kıvanç" as string | null,
   },
   prototypeInstalled: "2026-12-09",
   juryDate: "2026-12-29",
@@ -57,11 +57,14 @@ export const site = {
   copyright: "© 2026 Team 7",
   /** Optional links. Each one renders only when set. */
   links: {} as SiteLinks,
-  /** Downloadable files (Team page, P2). Rendered only when `features.showDocuments` is on. */
+  /**
+   * Downloadable files for the Team page. Empty: the Documents section does not render.
+   * Add one with one line, e.g. { label: "Poster", href: "/documents/poster.pdf", sizeLabel: "PDF, 2.1 MB" },
+   * after putting the file in public/documents/. A listed file that is missing is skipped.
+   */
   documents: [] as SiteDocument[],
   features: {
     showDesignEvolution: true,
-    showDocuments: false,
   },
 } as const;
 
