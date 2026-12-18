@@ -12,6 +12,7 @@ import {
   formatSeconds,
   formatSecondsLong,
   formatSecondsRange,
+  secondsValue,
 } from "@/lib/signal/format";
 
 export const systemHeader = {
@@ -97,7 +98,7 @@ export const demandScore = {
     score: score === 5 ? "5 or more" : String(score),
     walk: formatSeconds(walkDurationMs(score)) + (score === 5 ? " (cap)" : ""),
   })),
-  example: `One button press on its own gives a demand score of ${BUTTON_EXAMPLE_SCORE}, which means a ${formatSecondsLong(walkDurationMs(BUTTON_EXAMPLE_SCORE))} walk.`,
+  example: `One button press on its own gives a demand score of ${BUTTON_EXAMPLE_SCORE}, which means a ${secondsValue(walkDurationMs(BUTTON_EXAMPLE_SCORE))}\u2011second walk.`,
   minGreen: `Minimum vehicle green: a crossing starts only when a request is waiting and vehicles have had at least ${formatSecondsLong(TIMING.minVehicleGreenMs)} of green since the last cycle ended. Until then vehicles keep green, pedestrians keep red, and the controller keeps listening.`,
 };
 
