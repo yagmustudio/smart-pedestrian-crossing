@@ -48,7 +48,13 @@ export function TimingReferenceSection() {
                   ) : null}
                 </>,
                 row.value,
-                row.code ? <code>{row.code}</code> : null,
+                row.code ? (
+                  <code>{row.code}</code>
+                ) : (
+                  <span className="text-paint-worn">
+                    {timingReference.noCodeName}
+                  </span>
+                ),
               ])}
             />
           </div>

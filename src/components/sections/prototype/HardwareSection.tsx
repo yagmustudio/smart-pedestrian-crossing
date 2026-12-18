@@ -36,7 +36,12 @@ export function HardwareSection() {
             columnClassNames={["w-[34%] sm:w-[30%]", "w-12 sm:w-16"]}
             rows={hardware.rows.map((row) => [
               row.part,
-              row.qty,
+              row.qty ?? (
+                <>
+                  <span aria-hidden="true">{hardware.qtyNone.visible}</span>
+                  <span className="sr-only">{hardware.qtyNone.label}</span>
+                </>
+              ),
               withCode(row.notes),
             ])}
           />

@@ -45,6 +45,8 @@ type Pending = { fromPath: string; hash: string | null };
 /**
  * Zebra-curtain page transitions. Flow: cover (~400 ms) → router.push →
  * pathname changes → scroll to top or hash → reveal (~500 ms).
+ * If the route is slow, a fail-safe opens the curtain after 2 s, but the
+ * scroll to the #hash still runs when the route arrives.
  * Back/forward never plays the curtain because it never calls `navigate`.
  */
 export function TransitionProvider({ children }: { children: ReactNode }) {
@@ -54,19 +56,18 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const reducedMotion = usePrefersReducedMotion();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [active, setActive] = useState(false);
+  /** A navigation whose new route has not arrived yet. */
   const pending = useRef<Pending | null>(null);
+  /** The curtain is closed. */
+  const covered = useRef(false);
   const failSafe = useRef<number | null>(null);
 
-  const finish = useCallback(async () => {
-    const current = pending.current;
-    if (!current) return;
-    pending.current = null;
+  /** Opens the curtain. Safe to call twice (fail-safe, then arrival). */
+  const reveal = useCallback(async () => {
+    if (!covered.current) return;
+    covered.current = false;
     if (failSafe.current !== null) window.clearTimeout(failSafe.current);
     failSafe.current = null;
-
-    // The curtain is still closed: wait for the new page's #hash target, then jump to it.
-    await waitForTarget(current.hash, TARGET_WAIT_MS);
-    scrollToTarget(lenis, current.hash, { immediate: true });
     await animate(
       "[data-curtain-bar]",
       { y: ["0%", "-100%"] },
@@ -78,13 +79,23 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       { duration: 0 },
     );
     setActive(false);
-  }, [animate, lenis]);
+  }, [animate]);
+
+  /** The new route has arrived: jump to its #hash target (or the top), then open the curtain. */
+  const arrive = useCallback(async () => {
+    const current = pending.current;
+    if (!current) return;
+    pending.current = null;
+    await waitForTarget(current.hash, TARGET_WAIT_MS);
+    scrollToTarget(lenis, current.hash, { immediate: true });
+    await reveal();
+  }, [lenis, reveal]);
 
   const navigate = useCallback(
     async (href: string) => {
       const url = new URL(href, window.location.href);
       const target = url.pathname + url.search + url.hash;
-      if (reducedMotion || pending.current) {
+      if (reducedMotion || covered.current) {
         router.push(target);
         return;
       }
@@ -93,6 +104,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         fromPath: window.location.pathname,
         hash: url.hash || null,
       };
+      covered.current = true;
       setActive(true);
       await animate(
         "[data-curtain-bar]",
@@ -100,14 +112,15 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         { duration: COVER_S, ease: EASE.switch, delay: stagger(BAR_STAGGER_S) },
       );
       router.push(target, { scroll: false });
-      failSafe.current = window.setTimeout(finish, FAIL_SAFE_MS);
+      // Only opens the curtain; the pending scroll still happens when the route arrives.
+      failSafe.current = window.setTimeout(() => void reveal(), FAIL_SAFE_MS);
     },
-    [animate, finish, reducedMotion, router],
+    [animate, reveal, reducedMotion, router],
   );
 
   useEffect(() => {
-    if (pending.current && pathname !== pending.current.fromPath) void finish();
-  }, [pathname, finish]);
+    if (pending.current && pathname !== pending.current.fromPath) void arrive();
+  }, [pathname, arrive]);
 
   useEffect(
     () => () => {

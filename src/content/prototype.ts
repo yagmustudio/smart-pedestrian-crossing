@@ -18,17 +18,20 @@ export const galleryCopy = {
     `Add a photo for "${id}" to public/images/project/ and set its src.`,
 };
 
-export type HardwareRow = { part: string; qty: number; notes: string };
+/** `qty: null` means the part has no fixed count (shown as a dash). */
+export type HardwareRow = { part: string; qty: number | null; notes: string };
 
 export const hardware: {
   heading: string;
   caption: string;
   columns: string[];
+  qtyNone: { visible: string; label: string };
   rows: HardwareRow[];
 } = {
   heading: "What's inside",
   caption: "Parts in the prototype",
   columns: ["Part", "Qty", "Notes"],
+  qtyNone: { visible: "—", label: "no fixed count" },
   rows: [
     {
       part: "Arduino UNO",
@@ -61,10 +64,21 @@ export const hardware: {
         "Arduino B D7 to Arduino A D8, and GND to GND. The shared ground lets both boards read HIGH (5 V) and LOW (0 V) the same way.",
     },
     {
+      part: "Jumper wires",
+      qty: null,
+      notes:
+        "Connections between the boards, sensors, LEDs, button and buzzer.",
+    },
+    {
       part: "Power bank",
       qty: 1,
       notes:
         "One power bank with two USB-A outputs powers both boards at 5 V, and the boards share a ground.",
+    },
+    {
+      part: "USB cable (USB-A to USB-B)",
+      qty: 2,
+      notes: "One per board, from the power bank.",
     },
     {
       part: "Enclosure",

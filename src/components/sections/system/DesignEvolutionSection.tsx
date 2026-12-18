@@ -1,4 +1,4 @@
-import { Reveal } from "@/components/motion/Reveal";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { Grid } from "@/components/ui/Container";
 import { SPAN, Section, SectionHeader } from "@/components/ui/Section";
 import { Table } from "@/components/ui/Table";
@@ -8,10 +8,10 @@ const TITLE_ID = "design-evolution-title";
 const [, studyLabel, prototypeLabel] = designEvolution.columns;
 
 /**
- * The Week 8 design study next to the built prototype. A neutral comparison:
- * the study is labelled as such and never presented as a prototype feature.
- * Three columns from 640 px; below that each aspect stacks its two answers.
- * Then the problems the build had to solve, each with an id other pages link to.
+ * The build story first: the three problems the team solved, side by side from
+ * 1024 px like the Overview's problem section (each has an id other pages link to).
+ * Then the Week 8 design study next to the built prototype, a neutral comparison
+ * that labels the study as such: three columns from 640 px, stacked below that.
  */
 export function DesignEvolutionSection() {
   return (
@@ -22,7 +22,41 @@ export function DesignEvolutionSection() {
         intro={<p>{designEvolution.intro}</p>}
         bodyStart="right"
       />
-      <Reveal className="mt-12 lg:mt-16">
+
+      <div className="mt-12 lg:mt-16">
+        <h3 className="font-display text-h3">
+          {designEvolution.challengesHeading}
+        </h3>
+        <RevealGroup className="mt-8">
+          <ol className="grid gap-y-8 lg:grid-cols-3 lg:gap-x-6">
+            {designEvolution.challenges.map((challenge, i) => (
+              <li key={challenge.id} id={challenge.id}>
+                <RevealItem index={i} className="pt-6 rule-t">
+                  <h4 className="text-body-lg font-semibold">
+                    {challenge.title}
+                  </h4>
+                  <dl className="mt-3 flex flex-col gap-3">
+                    <div>
+                      <dt className="text-small text-paint-worn">
+                        {designEvolution.challengeLabels.problem}
+                      </dt>
+                      <dd>{challenge.problem}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-small text-paint-worn">
+                        {designEvolution.challengeLabels.solution}
+                      </dt>
+                      <dd>{challenge.solution}</dd>
+                    </div>
+                  </dl>
+                </RevealItem>
+              </li>
+            ))}
+          </ol>
+        </RevealGroup>
+      </div>
+
+      <Reveal className="mt-16 lg:mt-24">
         <Table
           caption={designEvolution.caption}
           columns={designEvolution.columns}
@@ -56,39 +90,6 @@ export function DesignEvolutionSection() {
             </div>
           ))}
         </div>
-
-        <Grid className="mt-16 lg:mt-20">
-          <div className={SPAN.bodyLeft}>
-            <h3 className="font-display text-h3">
-              {designEvolution.challengesHeading}
-            </h3>
-            <ol className="mt-6">
-              {designEvolution.challenges.map((challenge) => (
-                <li
-                  key={challenge.id}
-                  id={challenge.id}
-                  className="py-5 rule-t last:rule-b"
-                >
-                  <h4 className="font-semibold">{challenge.title}</h4>
-                  <dl className="mt-3 flex flex-col gap-3">
-                    <div>
-                      <dt className="text-small text-paint-worn">
-                        {designEvolution.challengeLabels.problem}
-                      </dt>
-                      <dd>{challenge.problem}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-small text-paint-worn">
-                        {designEvolution.challengeLabels.solution}
-                      </dt>
-                      <dd>{challenge.solution}</dd>
-                    </div>
-                  </dl>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Grid>
 
         <Grid className="mt-16 lg:mt-20">
           <div className={SPAN.bodyRight}>

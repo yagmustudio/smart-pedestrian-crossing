@@ -146,11 +146,14 @@ export const timingReference: {
   heading: string;
   caption: string;
   columns: string[];
+  noCodeName: string;
   rows: TimingRow[];
 } = {
   heading: "Timing reference",
   caption: "Every timing constant in the prototype's firmware",
   columns: ["Timing", "Value", "Name in the firmware"],
+  /** Shown in the name column when the firmware writes the value directly in the code. */
+  noCodeName: "fixed value in the code",
   rows: [
     {
       label: "Minimum vehicle green",
@@ -295,7 +298,7 @@ export const safety = {
 export const designEvolution = {
   heading: "From design study to prototype",
   intro:
-    "Before building, the team wrote a fuller specification. The prototype implements a simpler set of rules. This table compares the two; it describes the study, not features of the prototype.",
+    "Before building, the team wrote a fuller specification. The prototype implements a simpler set of rules; the problems below explain why. The table after them compares the two; it describes the study, not features of the prototype.",
   caption: "Week 8 design study compared with the built prototype",
   columns: ["Aspect", "Design study (Week 8)", "Built prototype"],
   rows: [
@@ -379,7 +382,7 @@ export const designEvolution = {
     "Counting people on the crossing",
     "Vehicle yellow and all-red times from the ITE formulas",
     "Fixed-timer fallback when sensors or power fail",
-    "A wireless link between the two units",
+    "A wireless link between the two units, using modules that can pair with each other",
     "A check of vehicle timings against the Turkish standard, listed as an open item",
   ],
 };
