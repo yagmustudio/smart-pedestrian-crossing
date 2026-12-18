@@ -14,13 +14,15 @@ import {
 } from "react";
 import { EASE } from "@/components/motion/easing";
 import { usePrefersReducedMotion } from "@/lib/hooks/usePrefersReducedMotion";
-import { scrollToTarget } from "@/lib/scroll";
+import { scrollToTarget, waitForTarget } from "@/lib/scroll";
 
 const BAR_COUNT = 8;
 const COVER_S = 0.28; // + stagger ≈ 400 ms
 const REVEAL_S = 0.36; // + stagger ≈ 500 ms
 const BAR_STAGGER_S = 0.018;
 const FAIL_SAFE_MS = 2000;
+/** How long the closed curtain waits for a `#hash` target on the new page. */
+const TARGET_WAIT_MS = 1500;
 
 type TransitionContextValue = {
   /** Plays the zebra curtain, then navigates to an internal href. */
@@ -62,6 +64,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     if (failSafe.current !== null) window.clearTimeout(failSafe.current);
     failSafe.current = null;
 
+    // The curtain is still closed: wait for the new page's #hash target, then jump to it.
+    await waitForTarget(current.hash, TARGET_WAIT_MS);
     scrollToTarget(lenis, current.hash, { immediate: true });
     await animate(
       "[data-curtain-bar]",

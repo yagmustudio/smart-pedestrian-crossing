@@ -29,7 +29,7 @@ export type LampState = {
 
 export const hero = {
   title: ["Smart", "Pedestrian", "Crossing"],
-  lead: "A pedestrian signal that gives each person the time they need. Sensors measure how fast someone is walking, and the walk phase is extended so they can reach the other side safely.",
+  lead: "A pedestrian signal designed to give each person the time they need. Our concept measures how fast someone walks and extends the walk phase to match. Our prototype adapts the walk phase to demand from two sensors and a push button.",
   facts: courseFacts,
   cta: { label: "See how it works", href: "/system" },
   headLabels: { vehicles: "Vehicles", pedestrians: "Pedestrians" },
@@ -97,9 +97,10 @@ export const phases = {
   heading: "One crossing, six phases",
   /** Shown above the heading: this section is the prototype, not the concept. */
   subtitle: "How our prototype runs a crossing.",
-  /** Directly under the subtitle: how the prototype differs from the concept in the hero. */
+  /** Directly under the subtitle: how the prototype differs from the concept, linked to the reason. */
   bridge:
     "Unlike the concept above, our prototype doesn't measure walking speed: it gives a longer walk when its sensors and push button register more demand.",
+  bridgeHref: "/system#challenge-demand-scoring",
   intro: `One example runs through every step: a sensor detects someone at the curb, the demand score is ${SENSOR_EXAMPLE_SCORE} and the walk lasts ${formatSecondsLong(exampleWalkMs)}.`,
   demandLabel: "Demand score",
   steps: [

@@ -61,9 +61,10 @@ export const hardware: {
         "Arduino B D7 to Arduino A D8, and GND to GND. The shared ground lets both boards read HIGH (5 V) and LOW (0 V) the same way.",
     },
     {
-      part: "Power",
-      qty: 2,
-      notes: "Each board runs from USB or a power bank.",
+      part: "Power bank",
+      qty: 1,
+      notes:
+        "One power bank with two USB-A outputs powers both boards at 5 V, and the boards share a ground.",
     },
     {
       part: "Enclosure",

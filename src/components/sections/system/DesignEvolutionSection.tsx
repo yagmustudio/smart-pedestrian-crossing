@@ -11,6 +11,7 @@ const [, studyLabel, prototypeLabel] = designEvolution.columns;
  * The Week 8 design study next to the built prototype. A neutral comparison:
  * the study is labelled as such and never presented as a prototype feature.
  * Three columns from 640 px; below that each aspect stacks its two answers.
+ * Then the problems the build had to solve, each with an id other pages link to.
  */
 export function DesignEvolutionSection() {
   return (
@@ -55,6 +56,39 @@ export function DesignEvolutionSection() {
             </div>
           ))}
         </div>
+
+        <Grid className="mt-16 lg:mt-20">
+          <div className={SPAN.bodyLeft}>
+            <h3 className="font-display text-h3">
+              {designEvolution.challengesHeading}
+            </h3>
+            <ol className="mt-6">
+              {designEvolution.challenges.map((challenge) => (
+                <li
+                  key={challenge.id}
+                  id={challenge.id}
+                  className="py-5 rule-t last:rule-b"
+                >
+                  <h4 className="font-semibold">{challenge.title}</h4>
+                  <dl className="mt-3 flex flex-col gap-3">
+                    <div>
+                      <dt className="text-small text-paint-worn">
+                        {designEvolution.challengeLabels.problem}
+                      </dt>
+                      <dd>{challenge.problem}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-small text-paint-worn">
+                        {designEvolution.challengeLabels.solution}
+                      </dt>
+                      <dd>{challenge.solution}</dd>
+                    </div>
+                  </dl>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </Grid>
 
         <Grid className="mt-16 lg:mt-20">
           <div className={SPAN.bodyRight}>

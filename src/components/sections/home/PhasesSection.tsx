@@ -1,3 +1,4 @@
+import { TransitionLink } from "@/components/navigation/TransitionLink";
 import { PhaseSequence } from "@/components/signal/PhaseSequence";
 import { PhaseStack } from "@/components/signal/PhaseStack";
 import { Section, SectionHeader } from "@/components/ui/Section";
@@ -14,7 +15,9 @@ export function PhasesSection() {
     <Section id="phases" labelledBy={TITLE_ID}>
       <p className="text-body-lg text-paint-worn">{phases.subtitle}</p>
       <p className="mt-2 mb-6 max-w-[60ch] text-body text-paint-worn">
-        {phases.bridge}
+        <TransitionLink href={phases.bridgeHref} className="link-underline">
+          {phases.bridge}
+        </TransitionLink>
       </p>
       <SectionHeader
         id={TITLE_ID}

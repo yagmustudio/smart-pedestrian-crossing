@@ -338,6 +338,39 @@ export const designEvolution = {
       study: "50 ms debounce and a 300 ms lockout.",
       prototype: `A ${formatMs(TIMING.buttonDebounceMs)} pause after each press is read.`,
     },
+    {
+      aspect: "Power",
+      study: "12 V battery with a voltage divider on A0.",
+      prototype: "One 5 V power bank with two USB-A outputs.",
+    },
+  ],
+  /** Problems the team solved during the build, each linkable by its id. */
+  challengesHeading: "What the build had to solve",
+  challengeLabels: { problem: "Problem", solution: "Solution" },
+  challenges: [
+    {
+      id: "challenge-board-link",
+      title: "Link between the boards",
+      problem:
+        "Our Bluetooth modules were HC-06s, which only work as slaves, so two of them cannot pair with each other. Bluetooth also brought interference, dropped pairings and baud-rate mismatches.",
+      solution:
+        "A direct signal wire from Arduino B D7 to Arduino A D8, with a shared ground. Nothing has to pair, and the signal is stable and arrives almost instantly.",
+    },
+    {
+      id: "challenge-demand-scoring",
+      title: "Demand scoring instead of speed measurement",
+      problem:
+        "The HC-SR04 sensors time sound echoes. In the team's assessment, reflections and fluctuating echo times in a small model make speed readings unreliable, so even with a code change the results would not be realistic or repeatable.",
+      solution: `Like detector-based (actuated) signals, the controller scores demand from the push button, the Gate A sensor and the Gate B line. It sets the walk phase between ${secondsValue(TIMING.walkMinMs)} and ${formatSecondsLong(TIMING.walkMaxMs)}, speeds up the buzzer in the final ${formatSecondsLong(TIMING.urgentWindowMs)}, and ends with an all-red safety buffer. Speed-based timing remains the concept for a full-scale version with suitable sensors.`,
+    },
+    {
+      id: "challenge-power",
+      title: "Power",
+      problem:
+        "The design study assumed a 12 V battery with a voltage divider on A0. The prototype needed a portable, safe supply that could run both boards independently.",
+      solution:
+        "One power bank with two USB-A outputs powers both Arduino boards at 5 V, with their grounds tied together. No wall socket is needed.",
+    },
   ],
   fullScaleHeading: "Specified for a full-scale version",
   fullScale: [
