@@ -12,7 +12,10 @@ const TITLE_ID = "phases-title";
 export function PhasesSection() {
   return (
     <Section id="phases" labelledBy={TITLE_ID}>
-      <p className="mb-6 text-body-lg text-paint-worn">{phases.subtitle}</p>
+      <p className="text-body-lg text-paint-worn">{phases.subtitle}</p>
+      <p className="mt-2 mb-6 max-w-[60ch] text-body text-paint-worn">
+        {phases.bridge}
+      </p>
       <SectionHeader
         id={TITLE_ID}
         title={phases.heading}

@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { timingDiagram } from "@/content/home";
 import { cn } from "@/lib/cn";
-import { EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
+import { SENSOR_EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
 import { walkDurationMs } from "@/lib/signal/engine";
 import { formatSeconds } from "@/lib/signal/format";
 import { buzzerBeeps } from "./buzzerBeeps";
@@ -93,7 +93,7 @@ function Row({
  * bar encodes a signal state; the bar labels and the summary carry it in words.
  */
 export function TimingDiagram() {
-  const [score, setScore] = useState<number>(EXAMPLE_SCORE);
+  const [score, setScore] = useState<number>(SENSOR_EXAMPLE_SCORE);
   const name = useId();
   const walkMs = walkDurationMs(score);
   const walkEnd = WALK_START_MS + walkMs;

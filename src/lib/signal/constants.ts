@@ -37,5 +37,8 @@ export const DEMAND_POINTS = {
   gateOpensRequest: 1, // A:136 (Gate B line) and A:145 (Gate A), only when no request is pending
 } as const;
 
-/** The worked example used across the site: one button press. */
-export const EXAMPLE_SCORE = DEMAND_POINTS.buttonNewRequest;
+/** System page worked example: one button press on its own (demand score 2, 9 s walk). */
+export const BUTTON_EXAMPLE_SCORE = DEMAND_POINTS.buttonNewRequest;
+
+/** Overview six-phase example: one sensor detection at the curb (demand score 1, 7 s walk). */
+export const SENSOR_EXAMPLE_SCORE = DEMAND_POINTS.gateOpensRequest;

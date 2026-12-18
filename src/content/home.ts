@@ -3,7 +3,11 @@
  * the hero and "The idea" describe the design-study concept and use CONCEPT.
  */
 import { CONCEPT, formatTenths } from "@/lib/concept/speedModel";
-import { DEMAND_POINTS, EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
+import {
+  DEMAND_POINTS,
+  SENSOR_EXAMPLE_SCORE,
+  TIMING,
+} from "@/lib/signal/constants";
 import { walkDurationMs } from "@/lib/signal/engine";
 import {
   formatCm,
@@ -12,12 +16,11 @@ import {
   formatSeconds,
   formatSecondsLong,
   formatSecondsRange,
-  secondsValue,
 } from "@/lib/signal/format";
 import { courseFacts, site } from "./site";
 
 const points = (n: number) => `${n}\u00a0${n === 1 ? "point" : "points"}`;
-const exampleWalkMs = walkDurationMs(EXAMPLE_SCORE);
+const exampleWalkMs = walkDurationMs(SENSOR_EXAMPLE_SCORE);
 
 export type LampState = {
   vehicle: "green" | "yellow" | "red";
@@ -94,14 +97,17 @@ export const phases = {
   heading: "One crossing, six phases",
   /** Shown above the heading: this section is the prototype, not the concept. */
   subtitle: "How our prototype runs a crossing.",
-  intro: `One example runs through every step: a single button press, a demand score of ${EXAMPLE_SCORE} and a ${secondsValue(exampleWalkMs)}-second walk.`,
+  /** Directly under the subtitle: how the prototype differs from the concept in the hero. */
+  bridge:
+    "Unlike the concept above, our prototype doesn't measure walking speed: it gives a longer walk when its sensors and push button register more demand.",
+  intro: `One example runs through every step: a sensor detects someone at the curb, the demand score is ${SENSOR_EXAMPLE_SCORE} and the walk lasts ${formatSecondsLong(exampleWalkMs)}.`,
   demandLabel: "Demand score",
   steps: [
     {
       id: "collect",
       title: "Collect demand",
       timing: null,
-      body: `A button press opens a request worth ${points(DEMAND_POINTS.buttonNewRequest)}, and each extra press adds ${DEMAND_POINTS.buttonExtraPress}. A sensor detection within ${formatCm(TIMING.detectRangeCm)} opens a request worth ${points(DEMAND_POINTS.gateOpensRequest)}.`,
+      body: `A sensor detection within ${formatCm(TIMING.detectRangeCm)} opens a request worth ${points(DEMAND_POINTS.gateOpensRequest)}. The push button stays as a backup: a press opens a request worth ${points(DEMAND_POINTS.buttonNewRequest)}, and each extra press adds ${DEMAND_POINTS.buttonExtraPress}.`,
       lamps: { vehicle: "green", pedestrian: "red" },
     },
     {

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { phases, timingDiagram } from "@/content/home";
 import { cn } from "@/lib/cn";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
+import { SENSOR_EXAMPLE_SCORE, TIMING } from "@/lib/signal/constants";
 import { walkDurationMs } from "@/lib/signal/engine";
 import { buzzerBeeps } from "./buzzerBeeps";
 import { LedCountdown } from "./LedDigits";
@@ -18,15 +18,15 @@ const PIN_QUERY =
 const STEPS = phases.steps;
 const WALK_INDEX = STEPS.findIndex((step) => step.id === "walk");
 const RESET_INDEX = STEPS.findIndex((step) => step.id === "reset");
-const WALK_MS = walkDurationMs(EXAMPLE_SCORE);
+const WALK_MS = walkDurationMs(SENSOR_EXAMPLE_SCORE);
 const BEEPS = buzzerBeeps(WALK_MS);
 /** Score at which the walk reaches its maximum; the meter has one segment per point. */
 const METER_POINTS =
   (TIMING.walkMaxMs - TIMING.walkBaseMs) / TIMING.walkPerPointMs;
 /** Scroll distance per phase, as a share of the viewport height. */
 const SCROLL_PER_PHASE = 0.8;
-/** Point inside the Collect phase where the example button press lands. */
-const PRESS_AT = 0.4;
+/** Point inside the Collect phase where the example sensor detection lands. */
+const DETECTION_AT = 0.4;
 
 type View = {
   index: number;
@@ -41,8 +41,8 @@ function viewAt(time: number): View {
   const local = time - index;
   const walking = index === WALK_INDEX;
   const elapsedMs = walking ? local * WALK_MS : 0;
-  let score: number = EXAMPLE_SCORE;
-  if (index === 0 && local < PRESS_AT) score = 0;
+  let score: number = SENSOR_EXAMPLE_SCORE;
+  if (index === 0 && local < DETECTION_AT) score = 0;
   if (index >= RESET_INDEX) score = 0;
   return {
     index,

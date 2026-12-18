@@ -1,10 +1,12 @@
 import { phases } from "@/content/home";
-import { EXAMPLE_SCORE } from "@/lib/signal/constants";
+import { SENSOR_EXAMPLE_SCORE } from "@/lib/signal/constants";
 import { walkDurationMs } from "@/lib/signal/engine";
 import { LedCountdown } from "./LedDigits";
 import { SignalStateGlyph } from "./SignalHeads";
 
-const exampleWalkSeconds = Math.ceil(walkDurationMs(EXAMPLE_SCORE) / 1000);
+const exampleWalkSeconds = Math.ceil(
+  walkDurationMs(SENSOR_EXAMPLE_SCORE) / 1000,
+);
 
 /**
  * The six phases as stacked blocks separated by rules, each with a static
