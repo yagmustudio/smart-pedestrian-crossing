@@ -20,67 +20,64 @@ export type GalleryItem = {
 };
 
 export const gallery = [
-  // from images/4.jpeg
+  // from yeni/2.jpeg
   {
-    id: "prototype-front",
-    src: "/images/project/01-prototype-front.jpg",
-    alt: "The prototype box with its lid open, seen from the front. A red, a yellow and a green LED sit one above the other on the left of the front wall, an ultrasonic sensor is mounted through the middle of the wall, and coloured jumper wires fill the box behind it.",
-    caption: "The prototype, front view",
-    description:
-      "Both Arduino boards sit inside the box. The vehicle lights and one ultrasonic sensor are mounted through the front wall.",
+    id: "crossing-model-from-above",
+    src: "/images/project/01-crossing-model-from-above.jpg",
+    alt: "The model crossing seen from above: a black road with white centre-line dashes and a six-stripe zebra crossing on a cardboard base. A cardboard wall above the road holds an ultrasonic sensor, a standing panel with another ultrasonic sensor sits at the right edge of the road, and two Arduino UNO boards with jumper wires and a USB cable sit beside the road. An open cardboard box below the road has a red LED on its top edge.",
+    caption: "The model crossing from above",
     aspect: "portrait",
-    focal: "45% 72%",
+    focal: "50% 45%",
     featured: true,
   },
-  // from images/9.jpeg
+  // from yeni/4.jpeg
   {
-    id: "prototype-corner",
-    src: "/images/project/02-prototype-corner.jpg",
-    alt: "The prototype box seen from a front corner. The front wall holds a red, a yellow and a green LED and an ultrasonic sensor; the side wall holds a red and a green LED. Wiring and a blue USB cable run inside the open box.",
-    caption: "Vehicle lights on the front, pedestrian lights on the side",
+    id: "signal-lights-and-buzzer",
+    src: "/images/project/02-signal-lights-and-buzzer.jpg",
+    alt: "A cardboard panel standing at the edge of the road holds an ultrasonic sensor, a red, a yellow and a green LED, and a round buzzer, with wires and a USB cable behind it. Across the zebra crossing, a cardboard box wall holds a red and a green LED. Another ultrasonic sensor is mounted in a box wall in the foreground.",
+    caption:
+      "Vehicle lights and buzzer on the roadside panel, pedestrian lights on the box",
     aspect: "portrait",
-    focal: "35% 72%",
+    focal: "40% 40%",
     featured: true,
   },
-  // from images/11.jpeg
+  // from yeni/3.jpeg
   {
-    id: "signal-leds",
-    src: "/images/project/03-signal-leds.jpg",
-    alt: "Five LEDs on a dark work mat before mounting, each soldered to a jumper lead with a resistor: a red and green pair on the left, and a red, yellow and green set on the right.",
-    caption: "Signal LEDs wired before mounting",
-    description:
-      "The pair becomes the pedestrian signal and the set of three the vehicle signal. Each LED has a current-limiting resistor.",
+    id: "sensor-facing-crossing",
+    src: "/images/project/03-sensor-facing-crossing.jpg",
+    alt: "An ultrasonic sensor mounted through a cardboard wall faces the zebra crossing on the black road, with an Arduino UNO board wired beside the wall.",
+    caption: "An ultrasonic sensor facing the crossing",
     aspect: "portrait",
-    focal: "55% 22%",
+    focal: "50% 40%",
     featured: true,
   },
-  // from images/7.jpeg
+  // from yeni/6.jpeg
   {
-    id: "sensors-and-buzzer",
-    src: "/images/project/04-sensors-and-buzzer.jpg",
-    alt: "Two ultrasonic sensor modules on a dark work mat. One is seen from the back with a four-wire ribbon lead on its Gnd, Echo, Trig and Vcc pins; the other lies face up next to a soldering iron. A small round buzzer sits beside the ribbon lead.",
-    caption: "Ultrasonic sensors and the buzzer before mounting",
-    aspect: "portrait",
-    focal: "45% 40%",
-  },
-  // from images/5.jpeg
-  {
-    id: "inside-from-above",
-    src: "/images/project/05-inside-from-above.jpg",
-    alt: "Looking down into the open box: two Arduino UNO boards, one above the other, each with a blue USB cable, connected by jumper wires to an ultrasonic sensor module on the side wall and to parts on the walls.",
-    caption: "Inside the box: both Arduino UNO boards",
+    id: "wiring-behind-signal-panel",
+    src: "/images/project/04-wiring-behind-signal-panel.jpg",
+    alt: "The back of the standing signal panel: an ultrasonic sensor module with its four-wire lead, LED leads in yellow sleeves, and jumper wires running to an Arduino UNO board in the foreground. Another ultrasonic sensor looks out from a box wall across the road.",
+    caption: "Wiring behind the signal panel",
     aspect: "portrait",
     focal: "50% 55%",
     featured: true,
   },
-  // from images/8.jpeg
+  // from yeni/5.jpeg
   {
-    id: "inside-sensors-on-walls",
-    src: "/images/project/06-inside-sensors-on-walls.jpg",
-    alt: "Inside the box at an angle: two ultrasonic sensor modules fixed to two walls from the inside, two LED leads pushed through the side wall, and both Arduino UNO boards with their USB cables on the floor of the box.",
-    caption: "Sensors fixed to the walls from inside",
+    id: "controller-beside-crossing",
+    src: "/images/project/05-controller-beside-crossing.jpg",
+    alt: "A side view across the zebra crossing: the standing panel with its sensor and LED leads on the left, a cardboard box wall with a red and a green LED behind it, and an Arduino UNO board with wiring and a USB cable in the foreground.",
+    caption: "An Arduino UNO board beside the crossing",
     aspect: "portrait",
-    focal: "50% 40%",
+    focal: "45% 50%",
     featured: true,
+  },
+  // from yeni/1.jpeg
+  {
+    id: "model-during-assembly",
+    src: "/images/project/06-model-during-assembly.jpg",
+    alt: "The model during assembly, seen from above at an angle: the black road with its zebra crossing on cardboard, two open cardboard boxes, and both Arduino UNO boards with sensors and LEDs still loose on their wires. A hand reaches in at the top left, and the word Istanbul is written across the bottom of the photo.",
+    caption: "The model during assembly",
+    aspect: "portrait",
+    focal: "50% 45%",
   },
 ] satisfies GalleryItem[];
